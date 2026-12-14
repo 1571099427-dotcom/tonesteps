@@ -758,6 +758,7 @@
         </div>
       </div>
       <div class="tools">
+        <button id="house">载入 Afterglow</button>
         <select id="mode" aria-label="创作模式">
           <option>引导创作</option>
           <option>自由创作</option>
@@ -768,9 +769,14 @@
         >
         <select id="key" aria-label="主音"></select
         ><select id="scale" aria-label="调式">
-          <option>大调</option>
-          <option>自然小调</option>
+          <option>大调 · Ionian</option>
+          <option>自然小调 · Aeolian</option>
           <option>和声小调</option>
+          <option>Dorian · 多利亚</option>
+          <option>Lydian · 利底亚</option>
+          <option>Mixolydian · 混合利底亚</option>
+          <option>Phrygian · 弗里几亚</option>
+          <option>Locrian · 洛克里亚</option>
         </select>
       </div>
     </div>
@@ -799,10 +805,10 @@
       "#ff99bd",
     ];
     const presets = [
-      ["星光冒险", "跳跃音阶", "晚风"],
-      ["持续长音", "分解琶音", "反拍和弦"],
-      ["根音", "根五交替", "八度跳跃"],
-      ["轻快反拍", "四拍律动", "稀疏鼓点"],
+      ["星光冒险", "跳跃音阶", "晚风", "Afterglow"],
+      ["持续长音", "分解琶音", "反拍和弦", "切分短和弦"],
+      ["根音", "根五交替", "八度跳跃", "弹跳低音"],
+      ["轻快反拍", "四拍律动", "稀疏鼓点", "House 四踩"],
       ["Samples"],
       ["Transitions"],
     ];
@@ -826,11 +832,56 @@
         [1, null, 4, 6, null, 4, null, null],
       ],
     ];
+    // Sixteenth-note positions, scale degrees (zero-based) and gate lengths.
+    const hook = [
+      [
+        [0, 4, 2.6],
+        [3, 7, 1.6],
+        [6, 9, 2.6],
+        [10, 8, 1.35],
+        [12, 7, 2.6],
+      ],
+      [
+        [0, 4, 2.5],
+        [3, 7, 1.55],
+        [6, 9, 1.4],
+        [8, 7, 1.6],
+        [11, 6, 1.65],
+        [14, 4, 1.3],
+      ],
+      [
+        [0, 3, 1.5],
+        [2, 4, 2.6],
+        [6, 6, 3.5],
+        [11, 4, 1.4],
+        [14, 2, 1.45],
+      ],
+      [
+        [2, 3, 2.4],
+        [5, 1, 1.5],
+        [8, 3, 3.4],
+        [14, 3, 0.8],
+        [15, 4, 0.8],
+      ],
+    ];
+    tunes.push(
+      hook.map((phrase) => {
+        const cells = Array(16).fill(null);
+        for (const [step, degree, length] of phrase)
+          cells[step] = { degree, length };
+        return cells;
+      }),
+    );
     const waves = ["triangle", "sine", "sawtooth", "square"];
     const scales = [
       [0, 2, 4, 5, 7, 9, 11],
       [0, 2, 3, 5, 7, 8, 10],
       [0, 2, 3, 5, 7, 8, 11],
+      [0, 2, 3, 5, 7, 9, 10],
+      [0, 2, 4, 6, 7, 9, 11],
+      [0, 2, 4, 5, 7, 9, 10],
+      [0, 1, 3, 5, 7, 8, 10],
+      [0, 1, 3, 5, 6, 8, 10],
     ];
     const keys = ["C", "D", "E", "F", "G", "A", "B"];
     const natural = [0, 2, 4, 5, 7, 9, 11];
@@ -873,7 +924,39 @@
       })),
     };
     const storage = "tonesteps-demo-v1";
-    let song = structuredClone(defaults);
+    function houseProject() {
+      const project = structuredClone(defaults);
+      Object.assign(project, {
+        key: 1,
+        scale: 1,
+        bpm: 124,
+        degrees: [0, 5, 2, 6],
+        seven: [true, true, true, false],
+        patterns: [3, 3, 3, 3, 0, 0],
+        lead: structuredClone(tunes[3]),
+        instruments: [
+          "PL Power and Progress [PL]",
+          "PL Dreamy NuDisco [SW]",
+          "BA Deep Sync [BS]",
+          "House 07",
+        ],
+      });
+      project.hits[0].fill(null);
+      project.hits[1].fill(null);
+      if (bank.has("local-sweep")) {
+        project.hits[1][30] = "local-sweep";
+      } else project.hits[1][28] = "rise";
+      for (const [t, tone] of project.tones.entries()) {
+        tone.cutoff = [7600, 9200, 3400, 16000, 14600, 13000][t];
+        tone.attack = 3;
+        tone.sustain = 85;
+        tone.release = [86, 110, 32, 50, 50, 50][t];
+        tone.space = [19, 12, 0, 0, 4, 10][t];
+      }
+      return project;
+    }
+    const bank = new Map();
+    let song = houseProject();
     try {
       const saved = localStorage.getItem(storage);
       if (saved) {
@@ -963,14 +1046,46 @@
       const root = notes[0];
       const variant = song.patterns[t];
       const list = [];
-      function add(step, duration, midi) {
-        list.push({ step, duration, midi });
+      function add(step, duration, midi, velocity = 1) {
+        list.push({ step, duration, midi, velocity });
       }
       if (t === 0)
         song.lead[b].forEach((n, s) => {
-          if (n !== null) add(s, 0.86, 60 + pitch(n));
+          if (n === null) return;
+          const unit = 8 / song.lead[b].length;
+          const next = song.lead[b].findIndex((v, j) => j > s && v !== null);
+          const duration = Math.min(
+            n.length ?? 0.86,
+            (next < 0 ? song.lead[b].length : next) - s,
+          );
+          add(
+            s * unit,
+            duration * unit,
+            60 + pitch(n.degree ?? n),
+            duration >= 2 ? 1 : 0.87,
+          );
         });
       if (t === 1) {
+        if (variant === 3) {
+          const rhythm =
+            b % 2
+              ? [
+                  [0, 1.8],
+                  [3, 1.4],
+                  [8, 2.4],
+                  [14, 1.35],
+                ]
+              : [
+                  [0, 2.6],
+                  [6, 1.4],
+                  [11, 2.2],
+                ];
+          for (const [s, d] of rhythm)
+            for (const n of notes) {
+              const midi = 48 + n;
+              add(s / 2, d / 2, midi > 69 ? midi - 12 : midi, s % 8 ? 0.82 : 1);
+            }
+        }
         if (variant === 0) notes.forEach((n) => add(0, 7.8, 48 + n));
         if (variant === 1)
           for (let s = 0; s < 8; s++) add(s, 0.9, 48 + notes[s % notes.length]);
@@ -979,6 +1094,44 @@
             notes.forEach((n) => add(s, 0.8, 48 + n));
       }
       if (t === 2) {
+        if (variant === 3) {
+          const base = 36 + root - (root > 8 ? 12 : 0);
+          const fifth = notes[2] - root;
+          const riffs = [
+            [
+              [2, 0],
+              [5, 12],
+              [6, 0],
+              [10, 0],
+              [13, fifth],
+              [14, 12],
+            ],
+            [
+              [2, 0],
+              [6, 0],
+              [9, fifth],
+              [10, 12],
+              [14, 0],
+            ],
+            [
+              [2, 0],
+              [5, 12],
+              [6, 0],
+              [10, 0],
+              [14, fifth],
+            ],
+            [
+              [2, 0],
+              [6, 12],
+              [9, fifth],
+              [10, 0],
+              [14, 0],
+            ],
+          ];
+          for (const [s, offset] of riffs[b])
+            add(s / 2, s % 2 ? 0.4 : 0.8, base + offset, s % 2 ? 0.78 : 1);
+          return list;
+        }
         const low = 36 + root - (root > 11 ? 12 : 0);
         for (let s = 0; s < 8; s += 2) {
           const jump = [0, notes[2] - root, 12][variant];
@@ -986,6 +1139,15 @@
         }
       }
       if (t === 3) {
+        if (variant === 3) {
+          for (let beat = 0; beat < 4; beat++) {
+            add(beat * 2, 0.84, 48, beat % 2 ? 0.95 : 1);
+            if (beat % 2) add(beat * 2, 0.65, 64, 0.94);
+            add(beat * 2 + 1, 0.62, 74, beat % 2 ? 0.9 : 0.74);
+            add(beat * 2 + 1.5, 0.32, 70, 0.38);
+          }
+          return list;
+        }
         const beat = [
           [0, 2, 4, 5, 6],
           [0, 1, 2, 3, 4, 5, 6, 7],
@@ -1145,13 +1307,23 @@
       source.playbackRate.value = 2 ** ((midi - zone.root) / 12);
       return source;
     }
-    function voice(t, midi, start, length, preview = false) {
+    function voice(t, midi, start, length, preview = false, velocity = 1) {
       const patch = instrument(t);
       if (patch?.drums) {
         playSample(
           t,
-          patch.drums[midi === 48 ? 0 : midi === 64 ? 1 : 2],
+          patch.drums[
+            midi === 48
+              ? 0
+              : midi === 64
+                ? 1
+                : midi === 70 && patch.drums[3]
+                  ? 3
+                  : 2
+          ],
           start,
+          false,
+          velocity,
         );
         return;
       }
@@ -1172,15 +1344,17 @@
           source.frequency.exponentialRampToValueAtTime(45, start + 0.1);
       } else if (!patch) source.buffer = noise;
       const amp = context.createGain();
-      const peak = patch
-        ? preview
-          ? 0.18
-          : [0.4, 0.23, 0.32][t]
-        : drum
-          ? midi === 48
-            ? 0.36
-            : 0.1
-          : 0.16;
+      const peak =
+        velocity *
+        (patch
+          ? preview
+            ? 0.18
+            : [0.4, 0.37, 0.41][t]
+          : drum
+            ? midi === 48
+              ? 0.36
+              : 0.1
+            : 0.16);
       const attack = drum ? 0.002 : tone.attack / 1000;
       const decay = drum ? 0.08 : tone.decay / 1000;
       const sustain = drum ? 0 : tone.sustain / 100;
@@ -1244,9 +1418,18 @@
           id = run;
         for (let t = 0; t < names.length; t++) {
           for (const event of events(t, b)) {
-            if (event.step !== s) continue;
-            if (t >= 4) playSample(t, event.sample, nextTime);
-            else voice(t, event.midi, nextTime, event.duration * interval);
+            if (Math.floor(event.step) !== s) continue;
+            const at = nextTime + (event.step - s) * (1 + 8 / 120) * interval;
+            if (t >= 4) playSample(t, event.sample, at);
+            else
+              voice(
+                t,
+                event.midi,
+                at,
+                event.duration * interval,
+                false,
+                event.velocity,
+              );
           }
         }
         setTimeout(
@@ -1411,7 +1594,8 @@
               continue;
             }
             const offset = event.midi - [60, 48, 36, 48][t];
-            note.style.bottom = 7 + offset * 2.8 + "%";
+            note.style.bottom =
+              Math.max(1, Math.min(91, 7 + offset * 2.8)) + "%";
           }
         }
       });
@@ -1518,9 +1702,50 @@
           ? "降七级 · 可向三级展开。"
           : "导音和弦 · 低音上行半音可回到主音。",
       ];
-      el("p", box, "", (song.scale ? minorTips : majorTips)[degree]);
+      const modes = [
+        [6, "大七度的导音向主音靠拢。", "1511"],
+        [5, "小六度带来小调色彩。", "1637"],
+        [6, "升高第七音让五级更有回到一级的倾向。", "1451"],
+        [
+          5,
+          "大六度把小调的四级变成大三和弦。听小主和弦与大四级之间的明暗变化。",
+          "1414",
+        ],
+        [
+          3,
+          "增四度让二级成为大三和弦。试着让主音留在低音，听上方的亮色。",
+          "1212",
+        ],
+        [6, "小七度削弱了导音的牵引。用降七级、四级回到大主和弦。", "1741"],
+        [1, "小二度离主音只有半音。听降二级往下回到小主和弦的摩擦感。", "1211"],
+        [4, "减五度使一级成为减三和弦。听一级半减七与降二级的交替。", "1212"],
+      ];
+      const [color, description, sequence] = modes[song.scale];
+      if (song.scale < 3)
+        el("p", box, "", (song.scale ? minorTips : majorTips)[degree]);
+      el("p", box, "", "特征音 " + spell(color) + " · " + description);
+      el(
+        "small",
+        box,
+        "",
+        scales[song.scale].map((_, i) => spell(i)).join("　"),
+      );
       const actions = el("div", box, "tools");
       button(actions, "▷ 试听和弦", () => preview([current]));
+      if (song.scale >= 3) {
+        const degrees = Array.from(sequence, (n) => +n - 1);
+        const route = degrees.map((d) => chord(d, song.scale === 7));
+        button(actions, "▷ " + route.map((c) => c.name).join(" → "), () =>
+          preview(route),
+        );
+        button(actions, "套用调式示例", () =>
+          change(() => {
+            song.degrees = degrees;
+            song.seven.fill(song.scale === 7);
+          }),
+        );
+        return;
+      }
       for (const target of [0, 5]) {
         const route = [chord(1, true), chord(4, true), chord(target, false)];
         button(actions, "▷ " + route.map((c) => c.name).join(" → "), () =>
@@ -1595,7 +1820,7 @@
         );
       const box = el("div", panel, "note");
       const i = song.patterns[0];
-      const seq = ["1645", "1564", "4536"][i];
+      const seq = ["1645", "1564", "4536", "1637"][i];
       el("strong", box, "", "推荐使用 · " + presets[0][i]);
       el(
         "p",
@@ -1612,6 +1837,7 @@
         () =>
           change(() => {
             song.degrees = Array.from(seq, (n) => +n - 1);
+            if (i === 3) song.seven = [true, true, true, false];
             song.patterns.splice(0, 4, i, i, i, i);
           }, "已搭配和声、铺底、贝斯和鼓组"),
         "primary",
@@ -1620,11 +1846,23 @@
     function drawMelody() {
       const row = el("div", panel, "row");
       el("h2", row, "", "主旋律 · 第 " + (bar + 1) + " 小节");
-      el("small", row, "", "每格半拍，点亮写入，再点清除");
+      const cells = song.lead[bar];
+      el(
+        "small",
+        row,
+        "",
+        (cells.length === 16 ? "每格十六分音符" : "每格半拍") +
+          "，点亮写入，再点清除",
+      );
       const grid = el("div", panel, "grid");
+      if (cells.length === 16) {
+        grid.style.gridTemplateColumns = "36px repeat(16,minmax(25px,1fr))";
+        grid.style.overflowX = "auto";
+      }
       for (let n = 9; n >= 0; n--) {
         el("span", grid, "", spell(n));
-        song.lead[bar].forEach((value, s) =>
+        cells.forEach((entry, s) => {
+          const value = entry?.degree ?? entry;
           button(
             grid,
             "",
@@ -1636,16 +1874,23 @@
               }
             },
             value === n ? "on" : "",
-          ).setAttribute("aria-label", spell(n) + " 第" + (s + 1) + "格"),
-        );
+          ).setAttribute("aria-label", spell(n) + " 第" + (s + 1) + "格");
+        });
       }
       if (song.mode) {
         const bass = events(2, bar);
-        const tension = song.lead[bar].findIndex(
-          (n, s) =>
+        const tension = song.lead[bar].findIndex((n, s) => {
+          const time = (s * 8) / cells.length;
+          return (
             n !== null &&
-            (60 + pitch(n) - bass[Math.floor(s / 2)].midi) % 12 === 6,
-        );
+            bass.some(
+              (note) =>
+                note.step <= time &&
+                time < note.step + note.duration &&
+                (60 + pitch(n.degree ?? n) - note.midi) % 12 === 6,
+            )
+          );
+        });
         el(
           "p",
           panel,
@@ -2141,7 +2386,6 @@
       }
       animate();
     }
-    const bank = new Map();
     const selected = ["tap", "rise"];
     const sampleRate = 32000;
     function registerSample(id, name, kind, data, source) {
@@ -2240,7 +2484,7 @@
       (t, p, n) => (Math.sin(360 * t) * 0.58 + n * 0.42) * Math.exp(-7 * t),
     );
     let samplePreview;
-    function playSample(t, id, at, preview = false) {
+    function playSample(t, id, at, preview = false, velocity = 1) {
       const item = bank.get(id);
       if (!item) return;
       const conf = song.playback[t - 4] || {
@@ -2259,7 +2503,7 @@
       source.buffer = item.buffers[slot];
       source.playbackRate.value = 2 ** (conf.pitch / 12);
       const gain = context.createGain();
-      gain.gain.value = conf.level * (t === 3 ? 0.004 : 0.003);
+      gain.gain.value = velocity * conf.level * (t === 3 ? 0.004 : 0.003);
       source.connect(gain);
       gain.connect(buses[t].input);
       if (preview) {
@@ -2421,7 +2665,7 @@
         local ? "套用轻柔组合" : "套用轻拍组合",
         () =>
           change(() => {
-            song.instruments[3] = null;
+            song.instruments[3] = local ? "轻原声" : null;
             song.patterns[3] = 0;
             for (const t of [3, 4, 5]) {
               song.tones[t] = structuredClone(defaults.tones[t]);
@@ -2540,6 +2784,7 @@
       for (const item of samples) unpack(item, "本地");
       for (const patch of patches) instruments[patch.track].push(patch);
       const kits = [
+        ["House 07", "hk", "hc", "ho", "hh"],
         ["轻原声", "kick", "snare", "hat"],
         ["木质轻拍", "kick2", "wood", "shake"],
         ["原声开镲", "kick2", "snare2", "open"],
@@ -2553,6 +2798,15 @@
       if (bank.has("local-wood") && bank.has("local-wind")) {
         selected[0] = "local-wood";
         selected[1] = "local-wind";
+        if (
+          song.patterns[0] === 3 &&
+          song.hits[1][28] === "rise" &&
+          !song.hits[1][30] &&
+          bank.has("local-sweep")
+        ) {
+          song.hits[1][28] = null;
+          song.hits[1][30] = "local-sweep";
+        }
         if (JSON.stringify(song.hits) === JSON.stringify(defaults.hits)) {
           song.hits[0] = song.hits[0].map((id) => (id ? "local-wood" : null));
           song.hits[1].fill(null);
@@ -2635,6 +2889,17 @@
       $("redo").disabled = !future.length;
       draw();
       $("msg").textContent = "已重做";
+    };
+    $("house").onclick = () => {
+      stop();
+      solo = -1;
+      looping = false;
+      bar = track = tab = 0;
+      expanded = false;
+      change(
+        () => (song = houseProject()),
+        "已载入 Afterglow 主段，撤销可恢复原稿",
+      );
     };
     $("cycle").onclick = () => {
       looping = !looping;

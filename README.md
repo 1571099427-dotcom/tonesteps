@@ -4,7 +4,17 @@
 
 **项目阶段**　交互原型。下载 [Demo 单文件](https://raw.githubusercontent.com/1571099427-dotcom/tonesteps/main/demo/index.html) 后保存为 `index.html`，用浏览器打开并点击播放。也可以下载仓库 ZIP，解压后打开 [demo/index.html](demo/index.html)。音频由浏览器实时合成。
 
-试着在第 4 小节选择 G7，再把第 1 小节的 C 换成 Am，听循环回到开头时的区别。和弦试听会暂时降低伴奏音量，循环继续播放。
+新工程默认打开《Afterglow》的四小节主段。已有本地存档时，点「载入 Afterglow」即可切换，撤销可返回原稿。选 D 为主音，在自然小调和 Dorian 之间切换，听第二小节的低音从 B♭ 变成 B。点「和弦生成」试听调式示例，循环伴奏会暂时降低音量。
+
+### 原创 MIDI
+
+《Afterglow》是一首 124 BPM 的 D 小调 House。主段以 Dm7、B♭maj7、Fmaj7、C 为骨架，四拍底鼓、二四拍拍手、反拍开镲与十六分切分低音构成律动。完整编排在间奏抽掉底鼓，以 A7 连接回 Dm。浏览器版提供可编辑的四小节改编。
+
+- [完整编曲](demo/Afterglow-124-Dm.mid) · 32 小节加 1 小节收尾，9 条演奏分轨
+- [主段循环](demo/Afterglow-Hook-8bars.mid) · 8 小节，后四小节变奏
+- [D Dorian](demo/D-Dorian-122.mid) · [F Lydian](demo/F-Lydian-126.mid) · [A Mixolydian](demo/A-Mixolydian-125.mid) · 各 8 小节
+
+文件采用标准 MIDI Type 1，分辨率 480 PPQ。按轨道名导入，鼓与打击乐使用通道 10。MIDI 保存音符、时值、速度与力度，播放音色由宿主分配。对应的本机主段使用 PL Power and Progress、PL Dreamy NuDisco、BA Deep Sync 与 House 07 鼓组。
 
 ### 试试音色调制
 
