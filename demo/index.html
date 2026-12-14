@@ -714,6 +714,27 @@
         gap: 7px;
       }
     }
+    #board .track {
+      min-width: 0;
+    }
+    #board .track small {
+      max-width: 105px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+    .soundPicker {
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .soundPicker select {
+      max-width: 100%;
+      min-width: 0;
+    }
+    .soundPicker option {
+      background: #fff;
+      color: #202522;
+    }
   </style>
   <main>
     <header>
@@ -833,7 +854,7 @@
         Array.from({ length: 32 }, (_, i) => (i === 28 ? "rise" : null)),
       ],
       playback: [4, 5].map(() => ({ pitch: 0, level: 65, reverse: false })),
-      kit: false,
+      instruments: [null, null, null, null],
       tones: [0, 1, 2, 0, 0, 0].map((wave, i) => ({
         wave,
         attack: i === 1 ? 90 : 8,
@@ -1091,23 +1112,54 @@
       sustain: 65,
       release: 95,
     };
+    const instruments = [[], [], [], []];
+    function instrument(t) {
+      const options = instruments[t];
+      if (!options) return;
+      const id = song.instruments[t];
+      return options.find((option) => option.name === id) ?? options[0];
+    }
+    function zoneData(zone) {
+      if (!zone.data) zone.data = zone.channels.map(decodePCM);
+      return zone.data;
+    }
+    function sampledSource(patch, midi) {
+      const zone = patch.zones.reduce((best, current) =>
+        Math.abs(midi - current.root) < Math.abs(midi - best.root)
+          ? current
+          : best,
+      );
+      if (!zone.buffer) {
+        const channels = zoneData(zone);
+        zone.buffer = context.createBuffer(
+          channels.length,
+          channels[0].length,
+          sampleRate,
+        );
+        channels.forEach((samples, i) =>
+          zone.buffer.getChannelData(i).set(samples),
+        );
+      }
+      const source = context.createBufferSource();
+      source.buffer = zone.buffer;
+      source.playbackRate.value = 2 ** ((midi - zone.root) / 12);
+      return source;
+    }
     function voice(t, midi, start, length, preview = false) {
-      if (t === 3 && song.kit && bank.has("local-kick")) {
+      const patch = instrument(t);
+      if (patch?.drums) {
         playSample(
           t,
-          midi === 48
-            ? "local-kick"
-            : midi === 64
-              ? "local-snare"
-              : "local-hat",
+          patch.drums[midi === 48 ? 0 : midi === 64 ? 1 : 2],
           start,
         );
         return;
       }
       const tone = preview ? previewTone : song.tones[t];
       const drum = t === 3;
-      const source =
-        drum && midi !== 48
+      const source = patch
+        ? sampledSource(patch, midi)
+        : drum && midi !== 48
           ? context.createBufferSource()
           : context.createOscillator();
       if ("frequency" in source) {
@@ -1118,9 +1170,17 @@
         );
         if (drum)
           source.frequency.exponentialRampToValueAtTime(45, start + 0.1);
-      } else source.buffer = noise;
+      } else if (!patch) source.buffer = noise;
       const amp = context.createGain();
-      const peak = drum ? (midi === 48 ? 0.36 : 0.1) : 0.16;
+      const peak = patch
+        ? preview
+          ? 0.18
+          : [0.4, 0.23, 0.32][t]
+        : drum
+          ? midi === 48
+            ? 0.36
+            : 0.1
+          : 0.16;
       const attack = drum ? 0.002 : tone.attack / 1000;
       const decay = drum ? 0.08 : tone.decay / 1000;
       const sustain = drum ? 0 : tone.sustain / 100;
@@ -1300,7 +1360,13 @@
           },
           "track",
         );
-        el("small", title, "", presets[t][song.patterns[t]]);
+        const subtitle = el(
+          "small",
+          title,
+          "",
+          instrument(t)?.name ?? presets[t][song.patterns[t]],
+        );
+        subtitle.title = subtitle.textContent;
         button(
           label,
           solo === t ? "S" : song.mute[t] ? "×" : "M",
@@ -1463,6 +1529,38 @@
       }
     }
 
+    function auditionInstrument(t) {
+      initAudio();
+      const start = context.currentTime + 0.02;
+      if (t === 3)
+        [48, 74, 64, 74].forEach((m, i) => voice(t, m, start + i * 0.22, 0.15));
+      else voice(t, [64, 55, 40][t], start, t === 1 ? 2.2 : 1.2);
+    }
+    function instrumentPicker(parent, t) {
+      const patch = instrument(t);
+      if (!patch) return;
+      const row = el("div", parent, "tools soundPicker");
+      el("small", row, "", t === 3 ? "采样鼓组" : "Serum · 多音高采样");
+      const select = el("select", row);
+      select.setAttribute("aria-label", names[t] + "音色预设");
+      for (const option of instruments[t])
+        el("option", select, "", option.name);
+      select.value = patch.name;
+      select.onchange = () => {
+        change(() => (song.instruments[t] = select.value));
+        if (!playing && audible(t)) auditionInstrument(t);
+      };
+      if (tab === 1)
+        button(row, "▶ 试听", () => auditionInstrument(t)).disabled =
+          !audible(t);
+      if (patch.drums)
+        el(
+          "small",
+          row,
+          "",
+          patch.drums.map((key) => bank.get(key).name).join(" / "),
+        );
+    }
     function drawPresets() {
       const row = el("div", panel, "row");
       el("h2", row, "", names[track] + " · 全轨预设");
@@ -1475,14 +1573,8 @@
         },
         solo === track ? "active" : "",
       );
+      instrumentPicker(panel, track);
       const controls = el("div", panel, "tools");
-      if (track === 3 && bank.has("local-kick"))
-        button(
-          row,
-          song.kit ? "切回合成鼓" : "使用本地鼓组",
-          () => change(() => (song.kit = !song.kit)),
-          song.kit ? "active" : "",
-        );
       controls.style.marginTop = "14px";
       presets[track].forEach((name, i) =>
         button(
@@ -1629,13 +1721,13 @@
       const rack = el("div", panel, "rack");
       const toolbar = el("div", rack, "row");
       const heading = el("div", toolbar, "tools");
-      const instrument = el("select", heading);
-      instrument.setAttribute("aria-label", "音色轨道");
-      names.forEach((name) => el("option", instrument, "", name));
-      instrument.selectedIndex = track;
-      instrument.onchange = () => {
-        if (solo === track) solo = instrument.selectedIndex;
-        track = instrument.selectedIndex;
+      const trackSelect = el("select", heading);
+      trackSelect.setAttribute("aria-label", "音色轨道");
+      names.forEach((name) => el("option", trackSelect, "", name));
+      trackSelect.selectedIndex = track;
+      trackSelect.onchange = () => {
+        if (solo === track) solo = trackSelect.selectedIndex;
+        track = trackSelect.selectedIndex;
         draw();
       };
       button(heading, expanded ? "返回编曲" : "展开音色", () => {
@@ -1666,15 +1758,12 @@
           initAudio();
           const start = context.currentTime + 0.02;
           if (track >= 4) playSample(track, selected[track - 4], start);
-          else if (track === 3)
-            [48, 74, 64, 74].forEach((m, i) =>
-              voice(track, m, start + i * 0.18, 0.13),
-            );
-          else voice(track, [60, 55, 40][track], start, 1.5);
+          else auditionInstrument(track);
         },
         "audition",
       );
       listen.disabled = !audible(track);
+      instrumentPicker(rack, track);
       const modules = el("div", rack, "modules");
       const tip = el(
         "p",
@@ -1814,33 +1903,58 @@
         return Array.from({ length: 401 }, (_, x) => [x, fn(x)]);
       }
       if (track < 3) {
-        const [osc, header] = unit("OSC  /  振荡器", "#c6a6ff");
-        const labels = ["三角波", "正弦波", "锯齿波", "方波"];
-        if (song.mode) {
-          const select = el("select", header);
-          select.setAttribute("aria-label", "波形");
-          labels.forEach((name) => el("option", select, "", name));
-          select.selectedIndex = tone.wave;
-          select.onchange = () =>
-            change(() => (tone.wave = select.selectedIndex));
-        } else
-          el("small", header, "", labels[tone.wave] + " · 自由创作可换波形");
-        graph(osc, "#c6a6ff", () =>
-          curve((x) => {
-            const phase = (x / 200) % 1;
-            const sine = Math.sin(phase * 2 * Math.PI);
-            return (
-              60 -
-              43 *
-                [
-                  (2 / Math.PI) * Math.asin(sine),
-                  sine,
-                  2 * phase - 1,
-                  phase < 0.5 ? 1 : -1,
-                ][tone.wave]
-            );
-          }),
+        const patch = instrument(track);
+        const [osc, header] = unit(
+          patch ? "SERUM  /  采样波形" : "OSC  /  振荡器",
+          "#c6a6ff",
         );
+        if (patch) {
+          const zone = patch.zones[2];
+          const data = zoneData(zone)[0];
+          el("small", header, "", patch.zones.length + " 个音区 · 立体声");
+          const points = [];
+          for (let x = 0; x < 400; x++) {
+            let min = 0,
+              max = 0;
+            for (
+              let i = Math.floor((x * data.length) / 400);
+              i < ((x + 1) * data.length) / 400;
+              i++
+            ) {
+              min = Math.min(min, data[i]);
+              max = Math.max(max, data[i]);
+            }
+            points.push([x, 60 - 58 * max], [x, 60 - 58 * min]);
+          }
+          graph(osc, "#c6a6ff", () => points);
+        } else {
+          const labels = ["三角波", "正弦波", "锯齿波", "方波"];
+          if (song.mode) {
+            const select = el("select", header);
+            select.setAttribute("aria-label", "波形");
+            labels.forEach((name) => el("option", select, "", name));
+            select.selectedIndex = tone.wave;
+            select.onchange = () =>
+              change(() => (tone.wave = select.selectedIndex));
+          } else
+            el("small", header, "", labels[tone.wave] + " · 自由创作可换波形");
+          graph(osc, "#c6a6ff", () =>
+            curve((x) => {
+              const phase = (x / 200) % 1;
+              const sine = Math.sin(phase * 2 * Math.PI);
+              return (
+                60 -
+                43 *
+                  [
+                    (2 / Math.PI) * Math.asin(sine),
+                    sine,
+                    2 * phase - 1,
+                    phase < 0.5 ? 1 : -1,
+                  ][tone.wave]
+              );
+            }),
+          );
+        }
         el("small", osc, "", "快速设置包络");
         const patches = el("div", osc, "tools patches");
         for (const [name, values] of Object.entries({
@@ -2044,13 +2158,18 @@
       }
       bank.set(id, { id, name, kind, data, source, peaks, buffers: [] });
     }
+    function decodePCM(pcm) {
+      const raw = atob(pcm);
+      const bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      return Float32Array.from(new Int16Array(bytes.buffer), (n) => n / 32768);
+    }
     function unpack(item, source) {
-      const bytes = Uint8Array.from(atob(item.pcm), (c) => c.charCodeAt(0));
       registerSample(
         item.id,
         item.name,
         item.kind,
-        Float32Array.from(new Int16Array(bytes.buffer), (n) => n / 32768),
+        decodePCM(item.pcm),
         source,
       );
     }
@@ -2302,7 +2421,7 @@
         local ? "套用轻柔组合" : "套用轻拍组合",
         () =>
           change(() => {
-            song.kit = local;
+            song.instruments[3] = null;
             song.patterns[3] = 0;
             for (const t of [3, 4, 5]) {
               song.tones[t] = structuredClone(defaults.tones[t]);
@@ -2417,14 +2536,48 @@
           : "这里的 FX 是转场音效。把上升扫频放在第 4 小节第 3 拍，听它如何引回开头。音色页的 FX 则会处理整条轨道。",
       );
     }
+    function installLocalSounds(samples, patches) {
+      for (const item of samples) unpack(item, "本地");
+      for (const patch of patches) instruments[patch.track].push(patch);
+      const kits = [
+        ["轻原声", "kick", "snare", "hat"],
+        ["木质轻拍", "kick2", "wood", "shake"],
+        ["原声开镲", "kick2", "snare2", "open"],
+        ["掌声律动", "kick", "clap", "shake"],
+      ];
+      for (const [name, ...parts] of kits) {
+        const drums = parts.map((part) => "local-" + part);
+        if (drums.every((key) => bank.has(key)))
+          instruments[3].push({ name, drums });
+      }
+      if (bank.has("local-wood") && bank.has("local-wind")) {
+        selected[0] = "local-wood";
+        selected[1] = "local-wind";
+        if (JSON.stringify(song.hits) === JSON.stringify(defaults.hits)) {
+          song.hits[0] = song.hits[0].map((id) => (id ? "local-wood" : null));
+          song.hits[1].fill(null);
+          song.hits[1][24] = "local-wind";
+        }
+      }
+      draw();
+    }
     if (location.protocol === "file:") {
-      const localPack = el("script", document.head);
-      localPack.onload = () => {
-        for (const item of window.toneStepsPack || []) unpack(item, "本地");
-        if (tab === 4 || track === 3) draw();
-        else drawBoard();
-      };
-      localPack.src = "./local-pack.js";
+      $("play").disabled = true;
+      $("msg").textContent = "正在载入本机音色…";
+      const loadPack = (src) =>
+        new Promise((resolve) => {
+          const script = el("script", document.head);
+          script.onload = script.onerror = resolve;
+          script.src = src;
+        });
+      Promise.all([loadPack("./local-pack.js"), loadPack("./local-serum.js")])
+        .then(() => {
+          installLocalSounds(
+            window.toneStepsPack || [],
+            window.toneStepsSerum || [],
+          );
+        })
+        .finally(() => ($("play").disabled = false));
     }
 
     function copyData() {
