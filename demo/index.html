@@ -160,7 +160,7 @@
     }
     .lane {
       display: grid;
-      grid-template-columns: var(--label) repeat(4, minmax(0, 1fr));
+      grid-template-columns: var(--label) repeat(var(--bars), minmax(0, 1fr));
       gap: 5px;
       margin-top: 5px;
       align-items: stretch;
@@ -335,7 +335,10 @@
         padding: 0 12px 30px;
       }
       header {
-        height: 60px;
+        min-height: 60px;
+        height: auto;
+        padding: 8px 0;
+        flex-wrap: wrap;
       }
       .brand {
         font-size: 20px;
@@ -735,6 +738,41 @@
       background: #fff;
       color: #202522;
     }
+    #board {
+      overflow-x: auto;
+    }
+    #board .lane {
+      min-width: calc(var(--label) + var(--bars) * 62px);
+    }
+    #board .lane > :first-child {
+      position: sticky;
+      left: 0;
+      background: #202522;
+      z-index: 2;
+    }
+    .grid > span {
+      position: sticky;
+      left: 0;
+      background: var(--paper);
+      z-index: 1;
+    }
+    .grid .held {
+      background: #aed3aa;
+    }
+    .grid .beat {
+      box-shadow: inset 2px 0 #93a697;
+    }
+    @media (max-width: 720px) {
+      .studio header {
+        height: auto;
+      }
+      #board .track {
+        white-space: nowrap;
+      }
+      header .tools {
+        margin-left: auto;
+      }
+    }
   </style>
   <main>
     <header>
@@ -744,21 +782,27 @@
       <div class="tools">
         <button id="undo" disabled>撤销</button
         ><button id="redo" disabled>重做</button
-        ><button id="save" class="primary">保存作品</button>
+        ><button
+          id="exportMidi"
+          title="导出所有轨道的音符，包含静音轨，不含音频"
+        >
+          导出 MIDI
+        </button>
+        <button id="save" class="primary">保存作品</button>
       </div>
     </header>
     <div class="row transport">
       <div class="tools">
         <button id="play" aria-label="播放">▶</button>
         <div>
-          <h1 id="title">星光冒险</h1>
+          <h1 id="title">夜航</h1>
           <small
-            >四小节循环　<span id="counter" class="counter">01 · 1</span></small
+            >八小节循环　<span id="counter" class="counter">01 · 1</span></small
           >
         </div>
       </div>
       <div class="tools">
-        <button id="house">载入 Afterglow</button>
+        <button id="ferry">载入夜航</button><button id="blank">空白工程</button>
         <select id="mode" aria-label="创作模式">
           <option>引导创作</option>
           <option>自由创作</option>
@@ -787,6 +831,16 @@
         ><button id="paste" disabled>粘贴</button
         ><button id="repeat">向后重复</button
         ><button id="cycle">循环本节</button>
+        <label class="tools"
+          >摇摆
+          <input
+            type="range"
+            aria-label="十六分音符摇摆"
+            id="swing"
+            min="50"
+            max="66"
+            step="1" /><output id="swingValue"></output
+        ></label>
       </div>
       <span role="status" id="msg"></span>
     </div>
@@ -795,7 +849,16 @@
   </main>
   <script>
     const $ = (id) => document.getElementById(id);
-    const names = ["主旋律", "铺底", "贝斯", "鼓组", "采样", "FX 音效"];
+    const names = [
+      "主旋律",
+      "键盘",
+      "贝斯",
+      "鼓组",
+      "采样",
+      "FX 音效",
+      "切分吉他",
+    ];
+    const sampleTrack = (t) => t === 4 || t === 5;
     const colors = [
       "#cfaaFF",
       "#80ddce",
@@ -803,75 +866,17 @@
       "#f5d467",
       "#9bcaff",
       "#ff99bd",
+      "#a7e477",
     ];
     const presets = [
-      ["星光冒险", "跳跃音阶", "晚风", "Afterglow"],
-      ["持续长音", "分解琶音", "反拍和弦", "切分短和弦"],
-      ["根音", "根五交替", "八度跳跃", "弹跳低音"],
-      ["轻快反拍", "四拍律动", "稀疏鼓点", "House 四踩"],
+      ["自由创作", "夜航"],
+      ["持续长音", "分解琶音", "反拍和弦", "切分短和弦", "夜航 · 键盘"],
+      ["根音", "根五交替", "八度跳跃", "弹跳低音", "夜航 · 律动"],
+      ["轻快反拍", "四拍律动", "稀疏鼓点", "House 四踩", "夜航 · 加花"],
       ["Samples"],
       ["Transitions"],
+      ["休止", "插空短切", "反拍扫弦"],
     ];
-    const tunes = [
-      [
-        [2, 4, 5, 4, 2, 1, 0, null],
-        [2, 4, 7, 5, 4, null, 2, null],
-        [3, 5, 7, 5, 3, 2, 0, null],
-        [4, null, 6, 4, 1, 2, 1, null],
-      ],
-      [
-        [0, 2, 4, 7, 6, 4, 2, 4],
-        [5, 7, 9, 7, 5, 4, 2, 0],
-        [3, 5, 7, 8, 7, 5, 3, 0],
-        [4, 6, 8, 6, 4, 3, 1, null],
-      ],
-      [
-        [7, null, 6, 4, null, 2, null, 4],
-        [5, null, 4, 2, null, 0, null, null],
-        [3, null, 5, 7, null, 5, null, 3],
-        [1, null, 4, 6, null, 4, null, null],
-      ],
-    ];
-    // Sixteenth-note positions, scale degrees (zero-based) and gate lengths.
-    const hook = [
-      [
-        [0, 4, 2.6],
-        [3, 7, 1.6],
-        [6, 9, 2.6],
-        [10, 8, 1.35],
-        [12, 7, 2.6],
-      ],
-      [
-        [0, 4, 2.5],
-        [3, 7, 1.55],
-        [6, 9, 1.4],
-        [8, 7, 1.6],
-        [11, 6, 1.65],
-        [14, 4, 1.3],
-      ],
-      [
-        [0, 3, 1.5],
-        [2, 4, 2.6],
-        [6, 6, 3.5],
-        [11, 4, 1.4],
-        [14, 2, 1.45],
-      ],
-      [
-        [2, 3, 2.4],
-        [5, 1, 1.5],
-        [8, 3, 3.4],
-        [14, 3, 0.8],
-        [15, 4, 0.8],
-      ],
-    ];
-    tunes.push(
-      hook.map((phrase) => {
-        const cells = Array(16).fill(null);
-        for (const [step, degree, length] of phrase)
-          cells[step] = { degree, length };
-        return cells;
-      }),
-    );
     const waves = ["triangle", "sine", "sawtooth", "square"];
     const scales = [
       [0, 2, 4, 5, 7, 9, 11],
@@ -895,18 +900,15 @@
       degrees: [0, 5, 3, 4],
       seven: [false, false, false, true],
       overrides: {},
-      patterns: [0, 0, 0, 0, 0, 0],
-      lead: tunes[0],
+      patterns: [0, 0, 0, 0, 0, 0, 0],
+      swing: 53,
+      extensions: Array(4).fill(false),
+      lead: Array.from({ length: 4 }, () => Array(16).fill(null)),
       mute: names.map(() => false),
-      hits: [
-        Array.from({ length: 32 }, (_, i) =>
-          [3, 11, 19, 27].includes(i) ? "tap" : null,
-        ),
-        Array.from({ length: 32 }, (_, i) => (i === 28 ? "rise" : null)),
-      ],
+      hits: [Array(32).fill(null), Array(32).fill(null)],
       playback: [4, 5].map(() => ({ pitch: 0, level: 65, reverse: false })),
-      instruments: [null, null, null, null],
-      tones: [0, 1, 2, 0, 0, 0].map((wave, i) => ({
+      instruments: names.map(() => null),
+      tones: [0, 1, 2, 0, 0, 0, 0].map((wave, i) => ({
         wave,
         attack: i === 1 ? 90 : 8,
         decay: 110,
@@ -924,39 +926,114 @@
       })),
     };
     const storage = "tonesteps-demo-v1";
-    function houseProject() {
+    // Position and length are in sixteenths. Degrees start at the tonic.
+    const ferryPhrases = [
+      [
+        [2, 4, 1.45, 91],
+        [4, 6, 1.35, 87],
+        [6, 7, 5.4, 113],
+        [13, 9, 1.1, 91],
+        [14, 8, 1.7, 83],
+      ],
+      [
+        [0, 7, 2.6, 102],
+        [4, 5, 4.9, 106],
+        [10, 4, 1.55, 84],
+        [12, 3, 2.3, 93],
+      ],
+      [
+        [2, 4, 1.45, 92],
+        [4, 6, 1.35, 87],
+        [6, 7, 2.5, 107],
+        [9, 8, 4.6, 115],
+      ],
+      [
+        [0, 6, 2.5, 99],
+        [3, 5, 1.6, 82],
+        [6, 4, 5, 106],
+        [14, 3, 1.55, 74],
+      ],
+      [
+        [2, 4, 1.45, 94],
+        [4, 6, 1.35, 90],
+        [6, 7, 4.65, 111],
+        [11, 9, 1.45, 95],
+        [14, 11, 1.8, 111],
+      ],
+      [
+        [0, 10, 4.5, 112],
+        [6, 9, 1.45, 90],
+        [8, 8, 2.8, 96],
+        [12, 7, 2.4, 86],
+      ],
+      [
+        [2, 5, 1.45, 93],
+        [4, 7, 1.35, 87],
+        [6, 8, 4.6, 110],
+        [11, 7, 1.3, 87],
+        [14, 6, 1.65, 94],
+      ],
+      [
+        [0, 4, 2.55, 93],
+        [3, 6, 1.55, 86],
+        [6, 5, 1.4, 89],
+        [8, 4, 4.3, 101],
+      ],
+    ];
+    const ferryLead = ferryPhrases.map((phrase) => {
+      const cells = Array(16).fill(null);
+      for (const [step, degree, length, velocity] of phrase)
+        cells[step] = { degree, length, velocity };
+      return cells;
+    });
+    function ferryProject() {
       const project = structuredClone(defaults);
       Object.assign(project, {
         key: 1,
-        scale: 1,
-        bpm: 124,
-        degrees: [0, 5, 2, 6],
-        seven: [true, true, true, false],
-        patterns: [3, 3, 3, 3, 0, 0],
-        lead: structuredClone(tunes[3]),
+        bpm: 122,
+        scale: 3,
+        degrees: [0, 3, 6, 4, 0, 3, 1, 4],
+        seven: Array(8).fill(true),
+        extensions: Array(8).fill(true),
+        swing: 57,
+        patterns: [1, 4, 4, 4, 0, 0, 1],
+        lead: structuredClone(ferryLead),
+        hits: [Array(64).fill(null), Array(64).fill(null)],
         instruments: [
-          "PL Power and Progress [PL]",
-          "PL Dreamy NuDisco [SW]",
-          "BA Deep Sync [BS]",
+          "LD Plucking Organ Thief [DK]",
+          "SY PavingRhodes [SD]",
+          "BA FunkMogue [CFA]",
           "House 07",
+          null,
+          null,
+          "KSHMR Electric Guitar",
         ],
       });
-      project.hits[0].fill(null);
-      project.hits[1].fill(null);
-      if (bank.has("local-sweep")) {
-        project.hits[1][30] = "local-sweep";
-      } else project.hits[1][28] = "rise";
-      for (const [t, tone] of project.tones.entries()) {
-        tone.cutoff = [7600, 9200, 3400, 16000, 14600, 13000][t];
+      project.tones.forEach((tone, t) => {
         tone.attack = 3;
-        tone.sustain = 85;
-        tone.release = [86, 110, 32, 50, 50, 50][t];
-        tone.space = [19, 12, 0, 0, 4, 10][t];
-      }
+        tone.cutoff = [7100, 6900, 2600, 15500, 13200, 12000, 8200][t];
+        tone.sustain = 82;
+        tone.release = [93, 68, 25, 50, 50, 50, 29][t];
+        tone.space = [17, 9, 0, 0, 4, 10, 11][t];
+      });
+      project.tones[6].wave = 0;
+      for (const pos of [11, 23, 27, 39, 43, 55])
+        project.hits[0][pos] = bank.has("local-shake") ? "local-shake" : "tick";
+      project.hits[1][62] = bank.has("local-sweep") ? "local-sweep" : "rise";
+      return project;
+    }
+    function blankProject() {
+      const project = ferryProject();
+      project.patterns = [0, -1, -1, -1, 0, 0, 0];
+      project.lead.forEach((cells) => cells.fill(null));
+      project.hits.forEach((cells) => cells.fill(null));
+      project.degrees.fill(0);
+      project.extensions.fill(false);
       return project;
     }
     const bank = new Map();
-    let song = houseProject();
+    let song = ferryProject();
+    const initialProject = song;
     try {
       const saved = localStorage.getItem(storage);
       if (saved) {
@@ -967,6 +1044,10 @@
         }));
         song = { ...structuredClone(defaults), ...project };
         song.patterns = names.map((_, i) => project.patterns[i] ?? 0);
+        song.instruments = names.map(
+          (_, i) => project.instruments?.[i] ?? null,
+        );
+        if (!project.extensions) song.patterns[0] = 0;
         song.mute = names.map((_, i) => project.mute[i] ?? false);
         if (!project.hits) song.hits.forEach((row) => row.fill(null));
       }
@@ -1011,7 +1092,7 @@
         (accidental > 0 ? "♯" : "♭").repeat(Math.abs(accidental))
       );
     }
-    function chord(degree, seventh) {
+    function chord(degree, seventh, color = false) {
       const steps = [degree, degree + 2, degree + 4];
       if (seventh) steps.push(degree + 6);
       const notes = steps.map(pitch);
@@ -1029,7 +1110,26 @@
         "0,3,7,11": ["mMaj7", "小大七"],
         "0,4,8,11": ["augMaj7", "增大七"],
       };
-      const [suffix, quality] = qualities[intervals];
+      let [suffix, quality] = qualities[intervals];
+      // Only add scale tones. Keep a seventh chord if the scale supplies a flat ninth.
+      if (
+        color &&
+        seventh &&
+        pitch(degree + 8) - notes[0] === 14 &&
+        ["m7", "maj7", "7"].includes(suffix)
+      ) {
+        steps.push(degree + 8);
+        notes.push(pitch(degree + 8));
+        if (suffix === "7" && pitch(degree + 12) - notes[0] === 21) {
+          steps.push(degree + 12);
+          notes.push(pitch(degree + 12));
+          suffix = "13";
+          quality = "属十三";
+        } else {
+          suffix = suffix.replace("7", "9");
+          quality = quality.replace("七", "九");
+        }
+      }
       return {
         name: spell(degree) + suffix,
         notes,
@@ -1037,14 +1137,32 @@
         spelling: steps.map(spell).join(" · "),
       };
     }
-    const harmony = (i) => chord(song.degrees[i], song.seven[i]);
+    const harmony = (i) =>
+      chord(song.degrees[i], song.seven[i], song.extensions[i]);
+    function keyboardNotes(notes) {
+      const [, third, fifth, seventh, ninth, thirteenth] = notes;
+      const pitches =
+        thirteenth !== undefined
+          ? [third, seventh, ninth, thirteenth]
+          : ninth !== undefined
+            ? [third, fifth, seventh, ninth]
+            : notes;
+      const voice = pitches
+        .map((n) => 52 + ((n + 8) % 12))
+        .sort((a, b) => a - b);
+      // Move the lower member of a semitone cluster up an octave.
+      const clash = voice.findIndex((n, i) => voice[i + 1] === n + 1);
+      if (clash !== -1) voice.push(voice.splice(clash, 1)[0] + 12);
+      return voice;
+    }
     function events(t, b) {
-      if (t >= 4) return hitEvents(t, b);
+      if (sampleTrack(t)) return hitEvents(t, b);
       const fixed = song.overrides[t + "-" + b];
       if (fixed) return fixed;
       const notes = harmony(b).notes;
       const root = notes[0];
       const variant = song.patterns[t];
+      if (variant === -1) return [];
       const list = [];
       function add(step, duration, midi, velocity = 1) {
         list.push({ step, duration, midi, velocity });
@@ -1062,10 +1180,73 @@
             s * unit,
             duration * unit,
             60 + pitch(n.degree ?? n),
-            duration >= 2 ? 1 : 0.87,
+            n.velocity ? n.velocity / 110 : duration >= 2 ? 1 : 0.87,
           );
         });
+      if (t === 6 && variant) {
+        const accents = [
+          [1, 9, 11],
+          [3, 7, 15],
+          [1, 7, 14, 15],
+          [2, 9, 11],
+          [1, 9, 10],
+          [5, 11, 15],
+          [1, 8, 13],
+          [2, 5, 11],
+        ];
+        const strokes = variant === 1 ? accents[b % 8] : [2, 6, 10, 14];
+        const dyad = [notes[1], notes[3] ?? notes[2]]
+          .map((n) => 60 + (n % 12))
+          .sort((a, b) => a - b);
+        strokes.forEach((s, i) => {
+          const ghost = i === 0 && variant === 1;
+          dyad.forEach((m, j) =>
+            add(
+              s / 2 + j * 0.018,
+              ghost ? 0.18 : 0.33,
+              m,
+              ghost ? 0.45 : j ? 0.81 : 0.73,
+            ),
+          );
+        });
+      }
       if (t === 1) {
+        if (variant === 4) {
+          // Keep the piano in the same register while the bass supplies the root.
+          const voicing = keyboardNotes(notes);
+          const stabs = [
+            [
+              [0, 2.5, 0.9],
+              [5, 1.2, 0.65],
+              [10, 2, 0.92],
+              [14, 0.85, 0.54],
+            ],
+            [
+              [0, 1.7, 0.82],
+              [3, 1.45, 0.74],
+              [8, 2.8, 0.9],
+              [13, 1.2, 0.69],
+            ],
+            [
+              [0, 3, 0.92],
+              [5, 0.9, 0.56],
+              [9, 2, 0.83],
+              [12, 1.45, 0.72],
+            ],
+            [
+              [0, 1.6, 0.88],
+              [5, 1.3, 0.7],
+              [10, 2.3, 0.85],
+              [15, 0.7, 0.48],
+            ],
+          ];
+          for (const [s, d, v] of stabs[b % 4]) {
+            if (b % 8 === 7 && s >= 10) continue;
+            voicing.forEach((n, i) =>
+              add(s / 2, d / 2, n, v * (0.91 + i * 0.03)),
+            );
+          }
+        }
         if (variant === 3) {
           const rhythm =
             b % 2
@@ -1094,6 +1275,56 @@
             notes.forEach((n) => add(s, 0.8, 48 + n));
       }
       if (t === 2) {
+        if (variant === 4) {
+          const base = 36 + root - (root >= 9 ? 12 : 0);
+          const fifth = notes[2] - root;
+          const lines = [
+            [
+              [0, 1.35, 0],
+              [2, 1.45, 0],
+              [5, 0.48, 0],
+              [6, 1.6, 12],
+              [9, 0.76, 7],
+              [10, 2.1, 0],
+              [14, 1.3, 12],
+            ],
+            [
+              [0, 1.8, 0],
+              [3, 0.7, 7],
+              [5, 1.5, 0],
+              [9, 0.5, 0],
+              [10, 2.2, 12],
+              [14, 1.45, 7],
+            ],
+            [
+              [0, 1.5, 0],
+              [3, 1.3, 12],
+              [6, 1.6, 0],
+              [9, 0.55, 0],
+              [10, 2.2, 7],
+              [13, 0.68, 12],
+              [14, 1.5, 0],
+            ],
+            [
+              [0, 1.45, 0],
+              [2, 1.35, 12],
+              [6, 1.5, 7],
+              [9, 0.48, 0],
+              [10, 1.55, 0],
+              [13, 1.4, 12],
+            ],
+          ];
+          for (const [s, d, interval] of lines[b % 4]) {
+            if (b % 8 === 7 && s > 11) continue;
+            add(
+              s / 2,
+              d / 2,
+              base + (interval === 7 ? fifth : interval),
+              d < 0.6 ? 0.42 : s % 2 ? 0.76 : interval ? 0.88 : 1,
+            );
+          }
+          return list;
+        }
         if (variant === 3) {
           const base = 36 + root - (root > 8 ? 12 : 0);
           const fifth = notes[2] - root;
@@ -1128,7 +1359,7 @@
               [14, 0],
             ],
           ];
-          for (const [s, offset] of riffs[b])
+          for (const [s, offset] of riffs[b % 4])
             add(s / 2, s % 2 ? 0.4 : 0.8, base + offset, s % 2 ? 0.78 : 1);
           return list;
         }
@@ -1139,6 +1370,23 @@
         }
       }
       if (t === 3) {
+        if (variant === 4) {
+          for (let beat = 0; beat < 4; beat++) {
+            const s = beat * 2;
+            if (b % 8 === 7 && beat === 3) {
+              add(s, 0.35, 64, 0.8);
+              add(s + 0.5, 0.3, 64, 0.52);
+              add(s + 1, 0.4, 64, 0.67);
+              continue;
+            }
+            add(s, 0.82, 48, beat % 2 ? 0.92 : 1);
+            if (beat % 2) add(s, 0.55, 64, beat === 1 ? 0.93 : 1);
+            add(s + 1, 0.75, 74, beat % 2 ? 0.88 : 0.69);
+            if (beat === 1 || beat === 3 || b >= 4)
+              add(s + 1.5, 0.3, 70, beat % 2 ? 0.36 : 0.24);
+          }
+          return list;
+        }
         if (variant === 3) {
           for (let beat = 0; beat < 4; beat++) {
             add(beat * 2, 0.84, 48, beat % 2 ? 0.95 : 1);
@@ -1253,7 +1501,7 @@
         const compression = tone.bypass.comp ? 0 : tone.comp;
         bus.send.gain.value = tone.bypass.space ? 0 : tone.space / 100;
         bus.volume.gain.value = audible(t)
-          ? [0.65, 0.36, 0.56, 0.8, 0.75, 0.65][t]
+          ? [0.65, 0.36, 0.56, 0.8, 0.75, 0.65, 0.45][t]
           : 0;
         bus.comp.threshold.value = -compression * 0.42;
         bus.comp.ratio.value = 1 + compression * 0.04;
@@ -1274,7 +1522,7 @@
       sustain: 65,
       release: 95,
     };
-    const instruments = [[], [], [], []];
+    const instruments = names.map(() => []);
     function instrument(t) {
       const options = instruments[t];
       if (!options) return;
@@ -1349,7 +1597,9 @@
         (patch
           ? preview
             ? 0.18
-            : [0.4, 0.37, 0.41][t]
+            : t === 6
+              ? 0.32
+              : [0.4, 0.37, 0.41][t]
           : drum
             ? midi === 48
               ? 0.36
@@ -1407,6 +1657,10 @@
         .querySelectorAll(".head")
         .forEach((el) => el.classList.remove("head"));
     }
+    function swungStep(position) {
+      const frac = position - Math.floor(position);
+      return position + (Math.min(frac, 1 - frac) * (song.swing - 50)) / 50;
+    }
     function tick() {
       const interval = 30 / song.bpm;
       if (nextTime < context.currentTime - 0.15)
@@ -1419,8 +1673,8 @@
         for (let t = 0; t < names.length; t++) {
           for (const event of events(t, b)) {
             if (Math.floor(event.step) !== s) continue;
-            const at = nextTime + (event.step - s) * (1 + 8 / 120) * interval;
-            if (t >= 4) playSample(t, event.sample, at);
+            const at = nextTime + (swungStep(event.step) - s) * interval;
+            if (sampleTrack(t)) playSample(t, event.sample, at);
             else
               voice(
                 t,
@@ -1447,7 +1701,7 @@
           },
           Math.max(0, (nextTime - context.currentTime) * 1000),
         );
-        step = (step + 1) % 32;
+        step = (step + 1) % (song.lead.length * 8);
         nextTime += interval;
       }
     }
@@ -1473,9 +1727,13 @@
         bus.duck.gain.setTargetAtTime(0.07, start, 0.012);
         bus.duck.gain.setTargetAtTime(1, start + chords.length * 0.85, 0.03);
       }
-      chords.forEach((c, i) =>
-        c.notes.forEach((n) => voice(1, 48 + n, start + i * 0.85, 0.74, true)),
-      );
+      chords.forEach((c, i) => {
+        const pitches =
+          c.notes.length > 4
+            ? [36 + c.notes[0], ...keyboardNotes(c.notes)]
+            : c.notes.map((n) => 48 + n);
+        pitches.forEach((n) => voice(1, n, start + i * 0.85, 0.74, true));
+      });
       $("msg").textContent = "试听 " + chords.map((c) => c.name).join(" → ");
     }
     function audible(t) {
@@ -1497,16 +1755,18 @@
       if (tab === 3 && solo === track) solo = t;
       track = t;
       bar = b;
-      if (t >= 4) tab = 4;
+      if (sampleTrack(t)) tab = 4;
       else if (tab !== 3 && !(tab === 2 && t === 0)) tab = 1;
       draw();
     }
     function drawBoard() {
       const board = $("board");
+      const scroll = board.scrollLeft;
+      board.style.setProperty("--bars", song.lead.length);
       board.replaceChildren();
       const top = el("div", board, "lane");
       el("div", top, "muted", "小节 / 4⁄4");
-      for (let b = 0; b < 4; b++)
+      for (let b = 0; b < song.lead.length; b++)
         button(
           top,
           "0" + (b + 1),
@@ -1518,7 +1778,7 @@
         );
       const line = el("div", board, "lane");
       el("div", line, "muted", "和声");
-      for (let b = 0; b < 4; b++)
+      for (let b = 0; b < song.lead.length; b++)
         button(
           line,
           harmony(b).name,
@@ -1547,7 +1807,9 @@
           "small",
           title,
           "",
-          instrument(t)?.name ?? presets[t][song.patterns[t]],
+          song.patterns[t] === -1 || (t === 6 && !song.patterns[t])
+            ? "休止"
+            : (instrument(t)?.name ?? presets[t][song.patterns[t]]),
         );
         subtitle.title = subtitle.textContent;
         button(
@@ -1564,7 +1826,7 @@
           },
           "mute",
         ).title = "静音 / 恢复";
-        for (let b = 0; b < 4; b++) {
+        for (let b = 0; b < song.lead.length; b++) {
           const clip = button(
             lane,
             "",
@@ -1582,7 +1844,7 @@
             const note = el("i", clip);
             note.style.left = 1 + event.step * 12.25 + "%";
             note.style.width = event.duration * 12.1 + "%";
-            if (t >= 4) {
+            if (sampleTrack(t)) {
               note.className = "sampleMark";
               note.style.width =
                 Math.min(event.duration, 8 - event.step) * 12.2 + "%";
@@ -1593,16 +1855,24 @@
               );
               continue;
             }
-            const offset = event.midi - [60, 48, 36, 48][t];
+            const offset = event.midi - [60, 48, 36, 48, 0, 0, 56][t];
             note.style.bottom =
               Math.max(1, Math.min(91, 7 + offset * 2.8)) + "%";
           }
         }
       });
+      board.scrollLeft = scroll;
+    }
+    function fitBars(values) {
+      return song.lead.map((_, i) =>
+        structuredClone(values[i % values.length]),
+      );
     }
     const panel = $("panel");
     let animationFrame;
     function draw() {
+      bar = Math.min(bar, song.lead.length - 1);
+      step %= 8 * song.lead.length;
       if (animationFrame) cancelAnimationFrame(animationFrame);
       document.body.classList.toggle("studio", expanded && tab === 3);
       $("msg").textContent = "";
@@ -1614,14 +1884,18 @@
       $("cycle").classList.toggle("active", looping);
       $("cycle").textContent = looping ? "本节循环中" : "循环本节";
       document.querySelector(".transport small").firstChild.textContent =
-        looping ? "循环第 " + (bar + 1) + " 小节　" : "四小节循环　";
-      $("repeat").disabled = bar === 3;
+        looping
+          ? "循环第 " + (bar + 1) + " 小节　"
+          : song.lead.length + " 小节循环　";
+      $("repeat").disabled = bar === song.lead.length - 1;
       $("paste").disabled =
         !clipboard || clipboard.track !== (tab === 0 ? "harmony" : track);
       $("mode").selectedIndex = song.mode;
       $("scale").selectedIndex = song.scale;
       $("key").selectedIndex = song.key;
       $("bpm").value = song.bpm;
+      $("swing").value = song.swing;
+      $("swingValue").textContent = song.swing + "%";
       $("tabs").replaceChildren();
       tabs.forEach((title, i) =>
         button(
@@ -1630,8 +1904,8 @@
           () => {
             tab = i;
             if (i === 2) track = 0;
-            if (i === 4 && track < 4) track = 4;
-            if (i === 1 && track >= 4) track = 3;
+            if (i === 4 && !sampleTrack(track)) track = 4;
+            if (i === 1 && sampleTrack(track)) track = 3;
             draw();
           },
           i === tab ? "active" : "",
@@ -1653,17 +1927,22 @@
       const row = el("div", panel, "row");
       el("h2", row, "", "第 " + (bar + 1) + " 小节");
       const tools = el("div", row, "tools");
-      for (const isSeven of [false, true])
+      const shape = song.extensions[bar] ? 2 : song.seven[bar] ? 1 : 0;
+      for (const [i, label] of ["三和弦", "七和弦", "色彩和弦"].entries())
         button(
           tools,
-          isSeven ? "七和弦" : "三和弦",
-          () => change(() => (song.seven[bar] = isSeven)),
-          song.seven[bar] === isSeven ? "active" : "",
+          label,
+          () =>
+            change(() => {
+              song.seven[bar] = i > 0;
+              song.extensions[bar] = i === 2;
+            }),
+          shape === i ? "active" : "",
         );
       const list = el("div", panel, "chords");
       const degree = song.degrees[bar];
       for (let d = 0; d < 7; d++) {
-        const c = chord(d, song.seven[bar]);
+        const c = chord(d, song.seven[bar], song.extensions[bar]);
         const card = button(
           list,
           c.name,
@@ -1682,13 +1961,26 @@
       progressions.forEach((seq) =>
         button(presetsRow, seq, () =>
           change(() => {
-            song.degrees = Array.from(seq, (n) => Number(n) - 1);
-          }, "已按当前调式填入四小节"),
+            song.degrees = fitBars(Array.from(seq, (n) => Number(n) - 1));
+          }, "已按当前调式填入全段"),
         ),
       );
       const box = el("div", panel, "note");
       const current = harmony(bar);
       el("strong", box, "", current.name + "　" + current.spelling);
+      if (shape === 2) {
+        const explanation =
+          current.notes.length === 6
+            ? "十三音 " +
+              spell(degree + 12) +
+              " 为属和弦添亮色。试试听它如何连接下一小节。"
+            : current.notes.length === 5
+              ? "九音 " +
+                spell(degree + 8) +
+                " 在七和弦上方增添一层色彩。试试切回七和弦对比。"
+              : "这里保留顺阶七和弦，避免叠入过于紧张的音程。";
+        el("p", box, "", explanation);
+      }
       const minorTips = [
         "主和弦 · 落回小调中心。",
         "下属功能 · 试试接五级再回一级。",
@@ -1732,6 +2024,16 @@
       );
       const actions = el("div", box, "tools");
       button(actions, "▷ 试听和弦", () => preview([current]));
+      if (song.patterns[1] === -1 && song.patterns[2] === -1)
+        button(
+          actions,
+          "加入键盘和贝斯",
+          () =>
+            change(() => {
+              song.patterns[1] = song.patterns[2] = 4;
+            }, "键盘和贝斯已跟随当前和声，可撤销"),
+          "primary",
+        );
       if (song.scale >= 3) {
         const degrees = Array.from(sequence, (n) => +n - 1);
         const route = degrees.map((d) => chord(d, song.scale === 7));
@@ -1740,8 +2042,9 @@
         );
         button(actions, "套用调式示例", () =>
           change(() => {
-            song.degrees = degrees;
+            song.degrees = fitBars(degrees);
             song.seven.fill(song.scale === 7);
+            song.extensions.fill(false);
           }),
         );
         return;
@@ -1759,13 +2062,22 @@
       const start = context.currentTime + 0.02;
       if (t === 3)
         [48, 74, 64, 74].forEach((m, i) => voice(t, m, start + i * 0.22, 0.15));
-      else voice(t, [64, 55, 40][t], start, t === 1 ? 2.2 : 1.2);
+      else voice(t, t === 6 ? 64 : [64, 55, 40][t], start, t === 1 ? 2.2 : 1.2);
     }
     function instrumentPicker(parent, t) {
       const patch = instrument(t);
       if (!patch) return;
       const row = el("div", parent, "tools soundPicker");
-      el("small", row, "", t === 3 ? "采样鼓组" : "Serum · 多音高采样");
+      el(
+        "small",
+        row,
+        "",
+        t === 3
+          ? "采样鼓组"
+          : patch.name.startsWith("KSHMR")
+            ? "电吉他采样"
+            : "Serum · 多音高采样",
+      );
       const select = el("select", row);
       select.setAttribute("aria-label", names[t] + "音色预设");
       for (const option of instruments[t])
@@ -1804,13 +2116,17 @@
       presets[track].forEach((name, i) =>
         button(
           controls,
-          name,
+          !track && !i ? "清空旋律" : name,
           () =>
             change(() => {
               song.patterns[track] = i;
-              if (!track) song.lead = structuredClone(tunes[i]);
+              if (!track)
+                song.lead =
+                  i === 1
+                    ? fitBars(ferryLead)
+                    : song.lead.map(() => Array(16).fill(null));
             }, "已应用全轨预设，可撤销"),
-          song.patterns[track] === i ? "active" : "",
+          song.patterns[track] === i && (track || i) ? "active" : "",
         ),
       );
       const fixed = track + "-" + bar;
@@ -1819,30 +2135,31 @@
           change(() => delete song.overrides[fixed]),
         );
       const box = el("div", panel, "note");
-      const i = song.patterns[0];
-      const seq = ["1645", "1564", "4536", "1637"][i];
-      el("strong", box, "", "推荐使用 · " + presets[0][i]);
+      el("strong", box, "", "夜航 · Funky House");
       el(
         "p",
         box,
         "",
-        seq +
-          "　" +
-          [1, 2, 3].map((t) => presets[t][i]).join(" / ") +
-          "。复制过的伴奏小节单独保留。",
+        "原曲用 D Dorian，电钢琴短奏 Dm9 和 G13，吉他在长音之间回应。套用时跟随当前调式，保留独立片段。",
       );
       button(
         box,
-        "应用推荐伴奏",
+        "套用夜航伴奏",
         () =>
           change(() => {
-            song.degrees = Array.from(seq, (n) => +n - 1);
-            if (i === 3) song.seven = [true, true, true, false];
-            song.patterns.splice(0, 4, i, i, i, i);
-          }, "已搭配和声、铺底、贝斯和鼓组"),
+            const project = ferryProject();
+            song.degrees = fitBars(project.degrees);
+            song.seven.fill(true);
+            song.extensions.fill(true);
+            song.patterns.splice(1, 3, 4, 4, 4);
+            song.patterns[6] = 1;
+            song.swing = project.swing;
+          }, "已应用伴奏，可撤销"),
         "primary",
       );
     }
+    let noteLength = 1,
+      noteVelocity = 96;
     function drawMelody() {
       const row = el("div", panel, "row");
       el("h2", row, "", "主旋律 · 第 " + (bar + 1) + " 小节");
@@ -1852,28 +2169,96 @@
         row,
         "",
         (cells.length === 16 ? "每格十六分音符" : "每格半拍") +
-          "，点亮写入，再点清除",
+          "，点音头删除，浅色表示延音",
       );
+      const edit = el("div", panel, "tools");
+      for (const [label, choices, selected, set] of [
+        [
+          "时值",
+          [
+            [1, "1 格"],
+            [2, "2 格"],
+            [3, "3 格"],
+            [4, "4 格"],
+            [6, "6 格"],
+            [8, "8 格"],
+          ],
+          noteLength,
+          (v) => (noteLength = v),
+        ],
+        [
+          "力度",
+          [
+            [65, "轻"],
+            [96, "中"],
+            [116, "重"],
+          ],
+          noteVelocity,
+          (v) => (noteVelocity = v),
+        ],
+      ]) {
+        el("small", edit, "", label);
+        const select = el("select", edit);
+        select.setAttribute("aria-label", label);
+        for (const [v, name] of choices)
+          el("option", select, "", name).value = v;
+        select.value = selected;
+        select.onchange = () => set(Number(select.value));
+      }
       const grid = el("div", panel, "grid");
       if (cells.length === 16) {
         grid.style.gridTemplateColumns = "36px repeat(16,minmax(25px,1fr))";
         grid.style.overflowX = "auto";
       }
-      for (let n = 9; n >= 0; n--) {
-        el("span", grid, "", spell(n));
+      const beat = cells.length / 4;
+      el("span", grid);
+      cells.forEach((_, i) =>
+        el("small", grid, "", i % beat ? "" : String(1 + i / beat)),
+      );
+      const phrase = events(0, bar);
+      for (let n = 11; n >= 0; n--) {
+        const midi = 60 + pitch(n);
+        el("span", grid, "", spell(n) + (Math.floor(midi / 12) - 1));
         cells.forEach((entry, s) => {
           const value = entry?.degree ?? entry;
+          const pos = (8 * s) / cells.length;
+          const held = phrase.some(
+            (event) =>
+              event.midi === midi &&
+              event.step < pos &&
+              event.step + event.duration > pos,
+          );
           button(
             grid,
             "",
             () => {
-              change(() => (song.lead[bar][s] = value === n ? null : n));
+              const scroll = grid.scrollLeft;
+              change(() => {
+                song.lead[bar][s] =
+                  value === n
+                    ? null
+                    : {
+                        degree: n,
+                        length: noteLength * 0.95,
+                        velocity: noteVelocity,
+                      };
+                song.patterns[0] = 0;
+              });
+              panel.querySelector(".grid").scrollLeft = scroll;
               if (!playing && value !== n) {
                 initAudio();
-                voice(0, 60 + pitch(n), context.currentTime, 0.25);
+                voice(
+                  0,
+                  midi,
+                  context.currentTime,
+                  Math.min(1.5, (noteLength * 60) / (beat * song.bpm)),
+                  false,
+                  noteVelocity / 110,
+                );
               }
             },
-            value === n ? "on" : "",
+            (value === n ? "on" : held ? "held" : "") +
+              (s % beat ? "" : " beat"),
           ).setAttribute("aria-label", spell(n) + " 第" + (s + 1) + "格");
         });
       }
@@ -2002,7 +2387,7 @@
         () => {
           initAudio();
           const start = context.currentTime + 0.02;
-          if (track >= 4) playSample(track, selected[track - 4], start);
+          if (sampleTrack(track)) playSample(track, selected[track - 4], start);
           else auditionInstrument(track);
         },
         "audition",
@@ -2147,10 +2532,10 @@
       function curve(fn) {
         return Array.from({ length: 401 }, (_, x) => [x, fn(x)]);
       }
-      if (track < 3) {
+      if (track < 3 || track === 6) {
         const patch = instrument(track);
         const [osc, header] = unit(
-          patch ? "SERUM  /  采样波形" : "OSC  /  振荡器",
+          patch ? "SAMPLE  /  采样波形" : "OSC  /  振荡器",
           "#c6a6ff",
         );
         if (patch) {
@@ -2672,10 +3057,11 @@
               song.tones[t].cutoff = [5800, 4800, 5200][t - 3];
             }
             song.playback = structuredClone(defaults.playback);
-            for (let b = 0; b < 4; b++) delete song.overrides["3-" + b];
+            for (let b = 0; b < song.lead.length; b++)
+              delete song.overrides["3-" + b];
             song.hits[0].fill(null);
             song.hits[1].fill(null);
-            for (let i = 0; i < 32; i += 4) {
+            for (let i = 0; i < song.hits[0].length; i += 4) {
               song.hits[0][i + 1] = local ? "local-shake" : "tick";
               song.hits[0][i + 3] = local
                 ? i % 8
@@ -2687,10 +3073,12 @@
             }
             song.hits[1][0] = local ? "local-bubble" : "air";
             song.hits[1][14] = local ? "local-sweep" : "air";
-            song.hits[1][local ? 24 : 28] = local ? "local-wind" : "rise";
+            song.hits[1][song.hits[1].length - (local ? 8 : 4)] = local
+              ? "local-wind"
+              : "rise";
             selected[0] = song.hits[0][1];
             selected[1] = song.hits[1][14];
-          }, "已更新鼓组、采样和 FX 四小节，可撤销"),
+          }, "已更新全段鼓组、采样和 FX，可撤销"),
         "primary",
       );
       const rack = el("div", panel, "rack sampler");
@@ -2718,13 +3106,14 @@
       button(tools, "清空本节", () =>
         change(() => song.hits[index].fill(null, bar * 8, bar * 8 + 8)),
       );
-      button(tools, "套用四小节示例", () =>
+      button(tools, "套用全段示例", () =>
         change(() => {
           const beats = track === 4 ? [3, 7, 11, 15, 19, 23, 27, 31] : [28];
-          song.hits[index] = Array.from({ length: 32 }, (_, s) =>
-            beats.includes(s) ? item.id : null,
+          song.hits[index] = Array.from(
+            { length: song.lead.length * 8 },
+            (_, s) => (beats.includes(s % 32) ? item.id : null),
           );
-        }, "已替换当前轨四小节，可撤销"),
+        }, "已替换当前轨全段，可撤销"),
       );
       const steps = el("div", rack, "sampleSteps");
       song.hits[index].slice(bar * 8, bar * 8 + 8).forEach((hit, i) => {
@@ -2777,12 +3166,16 @@
         "note",
         track === 4
           ? "Samples 是可以放进节拍格的短录音。试试把沙锤放在反拍，给鼓组增加律动。"
-          : "这里的 FX 是转场音效。把上升扫频放在第 4 小节第 3 拍，听它如何引回开头。音色页的 FX 则会处理整条轨道。",
+          : "这里的 FX 是转场音效。把上升扫频放在最后一小节第 3 拍，听它如何引回开头。音色页的 FX 则会处理整条轨道。",
       );
     }
     function installLocalSounds(samples, patches) {
       for (const item of samples) unpack(item, "本地");
-      for (const patch of patches) instruments[patch.track].push(patch);
+      if (song === initialProject && !historyList.length) song = ferryProject();
+      for (const patch of patches) {
+        instruments[patch.track].push(patch);
+        if (patch.name === "KSHMR Electric Guitar") instruments[6].push(patch);
+      }
       const kits = [
         ["House 07", "hk", "hc", "ho", "hh"],
         ["轻原声", "kick", "snare", "hat"],
@@ -2798,20 +3191,6 @@
       if (bank.has("local-wood") && bank.has("local-wind")) {
         selected[0] = "local-wood";
         selected[1] = "local-wind";
-        if (
-          song.patterns[0] === 3 &&
-          song.hits[1][28] === "rise" &&
-          !song.hits[1][30] &&
-          bank.has("local-sweep")
-        ) {
-          song.hits[1][28] = null;
-          song.hits[1][30] = "local-sweep";
-        }
-        if (JSON.stringify(song.hits) === JSON.stringify(defaults.hits)) {
-          song.hits[0] = song.hits[0].map((id) => (id ? "local-wood" : null));
-          song.hits[1].fill(null);
-          song.hits[1][24] = "local-wind";
-        }
       }
       draw();
     }
@@ -2840,13 +3219,14 @@
           track: "harmony",
           degree: song.degrees[bar],
           seven: song.seven[bar],
+          extended: song.extensions[bar],
         };
       return {
         track,
         data: structuredClone(
           track === 0
             ? song.lead[bar]
-            : track >= 4
+            : sampleTrack(track)
               ? song.hits[track - 4].slice(bar * 8, bar * 8 + 8)
               : events(track, bar),
         ),
@@ -2856,8 +3236,11 @@
       if (clip.track === "harmony") {
         song.degrees[b] = clip.degree;
         song.seven[b] = clip.seven;
-      } else if (!clip.track) song.lead[b] = structuredClone(clip.data);
-      else if (clip.track >= 4)
+        song.extensions[b] = clip.extended;
+      } else if (!clip.track) {
+        song.lead[b] = structuredClone(clip.data);
+        song.patterns[0] = 0;
+      } else if (sampleTrack(clip.track))
         song.hits[clip.track - 4].splice(b * 8, 8, ...clip.data);
       else song.overrides[clip.track + "-" + b] = structuredClone(clip.data);
     }
@@ -2890,21 +3273,136 @@
       draw();
       $("msg").textContent = "已重做";
     };
-    $("house").onclick = () => {
+    function loadSong(factory) {
       stop();
       solo = -1;
       looping = false;
       bar = track = tab = 0;
       expanded = false;
-      change(
-        () => (song = houseProject()),
-        "已载入 Afterglow 主段，撤销可恢复原稿",
-      );
-    };
+      change(() => (song = factory()), "已切换工程，撤销可恢复原稿");
+      $("board").scrollLeft = 0;
+    }
+    $("blank").onclick = () => loadSong(blankProject);
+    $("ferry").onclick = () => loadSong(ferryProject);
     $("cycle").onclick = () => {
       looping = !looping;
       if (playing) step = bar * 8;
       draw();
+    };
+    // Standard MIDI File type 1. A quarter note spans 480 ticks.
+    function projectMidi() {
+      const ascii = (text) => Array.from(text, (char) => char.charCodeAt(0));
+      const bytes = (n, size) =>
+        Array.from(
+          { length: size },
+          (_, i) => (n >>> (8 * (size - i - 1))) & 255,
+        );
+      const chunk = (tag, data) => [
+        ...ascii(tag),
+        ...bytes(data.length, 4),
+        ...data,
+      ];
+      function delta(ticks) {
+        const out = [ticks & 127];
+        while ((ticks >>= 7)) out.unshift(128 | (ticks & 127));
+        return out;
+      }
+      const end = song.lead.length * 1920;
+      const finish = (data, last) =>
+        chunk("MTrk", [...data, ...delta(end - last), 255, 47, 0]);
+      const tempo = Math.round(60000000 / song.bpm);
+      const parts = [
+        chunk("MThd", [0, 1, 0, names.length + 1, 1, 224]),
+        finish(
+          [0, 255, 81, 3, ...bytes(tempo, 3), 0, 255, 88, 4, 4, 2, 24, 8],
+          0,
+        ),
+      ];
+      const drumNotes = { 48: 36, 64: 39, 70: 42, 74: 46 };
+      const sampleNotes = {
+        tick: 82,
+        tap: 76,
+        snap: 39,
+        drop: 78,
+        rise: 55,
+        fall: 52,
+        air: 59,
+        hit: 49,
+        "local-shake": 82,
+        "local-sweep": 55,
+        "local-wood": 76,
+        "local-wind": 59,
+        "local-clap": 39,
+        "local-crash": 49,
+        "local-ride": 51,
+        "local-bubble": 78,
+      };
+      const labels = [
+        "Lead",
+        "Keys",
+        "Bass",
+        "Drums",
+        "Samples",
+        "FX",
+        "Guitar",
+      ];
+      for (const [t, label] of labels.entries()) {
+        const channel = [0, 1, 2, 9, 9, 9, 3][t];
+        const data = [0, 255, 3, label.length, ...ascii(label)];
+        if (channel !== 9)
+          data.push(0, 192 | channel, [17, 4, 38, 28][channel]);
+        const messages = [];
+        const previous = new Map();
+        for (let b = 0; b < song.lead.length; b++) {
+          for (const e of events(t, b)) {
+            const note =
+              t === 3
+                ? drumNotes[e.midi]
+                : sampleTrack(t)
+                  ? (sampleNotes[e.sample] ?? (t === 4 ? 82 : 55))
+                  : e.midi;
+            const velocity = Math.min(
+              127,
+              Math.round(110 * (e.velocity ?? (t === 5 ? 0.76 : 0.68))),
+            );
+            const on = b * 1920 + Math.round(swungStep(e.step) * 240);
+            const off = {
+              at: Math.min(end, on + Math.round(e.duration * 240)),
+              note,
+              velocity: 0,
+            };
+            // Release a repeated pitch before its next attack, including after swing.
+            const prior = previous.get(note);
+            if (prior) prior.at = Math.min(prior.at, on);
+            previous.set(note, off);
+            messages.push({ at: on, note, velocity }, off);
+          }
+        }
+        messages.sort((a, b) => a.at - b.at || a.velocity - b.velocity);
+        let last = 0;
+        for (const { at, note, velocity } of messages) {
+          data.push(
+            ...delta(at - last),
+            (velocity ? 144 : 128) | channel,
+            note,
+            velocity,
+          );
+          last = at;
+        }
+        parts.push(finish(data, last));
+      }
+      return new Uint8Array(parts.flat());
+    }
+    $("exportMidi").onclick = () => {
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(
+        new Blob([projectMidi()], { type: "audio/midi" }),
+      );
+      link.href = url;
+      link.download = "ToneSteps-" + song.bpm + ".mid";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      $("msg").textContent = "已导出全部分轨，采样和 FX 仅保留触发音符。";
     };
     $("save").onclick = () => {
       try {
@@ -2918,6 +3416,14 @@
     for (const field of ["key", "scale", "mode"])
       $(field).onchange = (e) =>
         change(() => (song[field] = e.target.selectedIndex));
+    let adjustingSwing = false;
+    $("swing").oninput = (e) => {
+      if (!adjustingSwing) snapshot();
+      adjustingSwing = true;
+      song.swing = Number(e.target.value);
+      $("swingValue").textContent = song.swing + "%";
+    };
+    $("swing").onchange = () => (adjustingSwing = false);
     $("bpm").onchange = (e) =>
       change(
         () =>
