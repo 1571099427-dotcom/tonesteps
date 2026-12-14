@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ToneSteps · 音阶工坊</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --ink: #202522;
+      --paper: #f6f5ef;
+      --line: #dcdfd6;
+      --lime: #d0fa72;
+      --label: 155px;
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font:
+        15px/1.55 system-ui,
+        "Microsoft YaHei",
+        sans-serif;
+    }
+    main {
+      max-width: 1120px;
+      margin: auto;
+      padding: 0 28px 45px;
+    }
+    header,
+    .row,
+    .tools,
+    .brand,
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    .row {
+      justify-content: space-between;
+    }
+    header {
+      height: 76px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      font-size: 24px;
+      letter-spacing: -1px;
+      font-weight: 850;
+    }
+    .brand i {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--ink);
+      border-radius: 11px;
+      padding: 8px;
+      height: 37px;
+    }
+    .brand b {
+      background: var(--lime);
+      height: 12px;
+      width: 4px;
+      border-radius: 3px;
+    }
+    .brand b:nth-child(2) {
+      height: 23px;
+    }
+    .brand b:nth-child(3) {
+      height: 17px;
+    }
+    small,
+    .muted {
+      color: #62695e;
+      font-size: 13px;
+      letter-spacing: 0;
+      font-weight: 500;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      accent-color: #537032;
+    }
+    button,
+    select,
+    .tempo {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    button:hover,
+    select:hover {
+      border-color: #77806d;
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    .active,
+    .primary {
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+    .row,
+    .tools {
+      flex-wrap: wrap;
+    }
+    .transport {
+      margin: 24px 0 18px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 26px;
+      letter-spacing: -0.6px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    #play {
+      border-radius: 50%;
+      height: 56px;
+      width: 56px;
+      background: var(--lime);
+      border: 1px solid #afdc55;
+      font-size: 22px;
+      padding: 0;
+    }
+    .tempo input {
+      width: 51px;
+      border: 0;
+      background: none;
+      font-weight: 700;
+    }
+    .counter {
+      font: 600 15px monospace;
+      min-width: 48px;
+    }
+    #board {
+      background: #202522;
+      color: white;
+      border-radius: 20px;
+      padding: 16px 20px 20px;
+      box-shadow: 0 7px 14px #29372510;
+    }
+    .lane {
+      display: grid;
+      grid-template-columns: var(--label) repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 5px;
+      align-items: stretch;
+    }
+    #board button {
+      background: transparent;
+      color: inherit;
+      border: 0;
+      font-weight: 600;
+      padding: 0;
+      border-radius: 8px;
+      position: relative;
+    }
+    #board button:hover {
+      filter: brightness(1.15);
+    }
+    #board .bar {
+      color: #b4bab2;
+      font: 12px monospace;
+      padding: 2px;
+      text-align: left;
+    }
+    #board .chord {
+      background: #393f3a;
+      padding: 8px 0;
+    }
+    #board .selected {
+      background: var(--lime);
+      color: var(--ink);
+    }
+    .label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+    }
+    .label i {
+      width: 8px;
+      height: 26px;
+      border-radius: 5px;
+      background: var(--tone);
+    }
+    #board .track {
+      margin-right: auto;
+      text-align: left;
+    }
+    #board .track small {
+      display: block;
+      font-size: 11px;
+      color: #bbc2bb;
+    }
+    #board .mute {
+      font: 12px monospace;
+      color: #ddd;
+      border: 1px solid #596059;
+      width: 24px;
+      height: 24px;
+      margin-right: 6px;
+    }
+    #board .clip {
+      height: 66px;
+      background: #383f3b;
+      background: color-mix(in srgb, var(--tone) 18%, #232825);
+      overflow: hidden;
+    }
+    .clip i {
+      position: absolute;
+      background: var(--tone);
+      border-radius: 3px;
+      height: 8%;
+      min-height: 3px;
+    }
+    .clip.focus {
+      box-shadow: inset 0 0 0 2px var(--tone);
+    }
+    .dim .clip {
+      opacity: 0.32;
+    }
+    #board .head:after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--step);
+      width: 2px;
+      background: white;
+      box-shadow: 0 0 10px #fff;
+    }
+    #board .muted {
+      color: #bfc8be;
+      align-self: center;
+    }
+    .edits {
+      margin: 13px 0 23px;
+      gap: 6px;
+    }
+    .edits button {
+      font-size: 13px;
+      padding: 6px 12px;
+      background: transparent;
+    }
+    .tabs {
+      display: flex;
+      gap: 24px;
+      border-bottom: 1px solid #cfd4ca;
+      margin-bottom: 18px;
+    }
+    .tabs button {
+      background: none;
+      color: #6c7269;
+      padding: 9px 0 12px;
+      font-size: 16px;
+      border: 0;
+      border-radius: 0;
+    }
+    .tabs .active {
+      box-shadow: 0 2px var(--ink);
+      color: var(--ink);
+    }
+    .chords {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .chords button {
+      font-size: 19px;
+      padding: 10px 2px;
+    }
+    .chords small {
+      display: block;
+      font-size: 12px;
+    }
+    .active small {
+      color: #d0fa72;
+    }
+    .note {
+      background: #e8eddf;
+      border-radius: 14px;
+      padding: 17px 20px;
+      margin-top: 14px;
+    }
+    .note p {
+      margin: 6px 0 12px;
+    }
+    .knobs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .knobs label {
+      background: white;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+    output {
+      float: right;
+      font: 13px monospace;
+    }
+    input[type="range"] {
+      width: 100%;
+      display: block;
+      margin: 12px 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 36px repeat(8, 1fr);
+      gap: 3px;
+      margin: 12px 0;
+      font: 12px monospace;
+    }
+    .grid button {
+      border: 0;
+      background: #dfe3db;
+      padding: 0;
+      height: 29px;
+      border-radius: 4px;
+    }
+    .grid .on {
+      background: #49653d;
+    }
+    #msg {
+      font-size: 13px;
+      color: #516245;
+    }
+    @media (max-width: 720px) {
+      :root {
+        --label: 90px;
+      }
+      main {
+        padding: 0 12px 30px;
+      }
+      header {
+        height: 60px;
+      }
+      .brand {
+        font-size: 20px;
+      }
+      .brand small,
+      .track small {
+        display: none !important;
+      }
+      button,
+      select,
+      .tempo {
+        padding: 8px;
+        font-size: 13px;
+      }
+      #board {
+        padding: 10px 7px 12px;
+        border-radius: 12px;
+      }
+      .lane {
+        gap: 3px;
+      }
+      .label {
+        gap: 4px;
+      }
+      .label i {
+        width: 4px;
+        height: 18px;
+      }
+      #board .clip {
+        height: 51px;
+      }
+      #board .mute {
+        margin-right: 2px;
+      }
+      #board .track {
+        font-size: 12px;
+      }
+      .transport {
+        margin: 14px 0;
+      }
+      .transport .tools {
+        gap: 6px;
+      }
+      #play {
+        width: 46px;
+        height: 46px;
+      }
+      h1 {
+        font-size: 21px;
+      }
+      .tools {
+        gap: 6px;
+      }
+      .tabs {
+        gap: 18px;
+      }
+      .tabs button {
+        font-size: 14px;
+      }
+      .chords {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+      }
+      .chords button {
+        font-size: 15px;
+        padding: 6px 0;
+      }
+      .knobs {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .note {
+        padding: 12px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div class="brand">
+        <i><b></b><b></b><b></b><b></b></i>ToneSteps <small>音阶工坊</small>
+      </div>
+      <div class="tools">
+        <button id="undo" disabled>撤销</button
+        ><button id="save" class="primary">保存作品</button>
+      </div>
+    </header>
+    <div class="row transport">
+      <div class="tools">
+        <button id="play" aria-label="播放">▶</button>
+        <div>
+          <h1 id="title">星光冒险</h1>
+          <small
+            >四小节循环　<span id="counter" class="counter">01 · 1</span></small
+          >
+        </div>
+      </div>
+      <div class="tools">
+        <select id="mode" aria-label="创作模式">
+          <option>引导创作</option>
+          <option>自由创作</option>
+        </select>
+        <label class="tempo"
+          ><input id="bpm" type="number" min="60" max="180" aria-label="速度" />
+          BPM</label
+        >
+        <select id="key" aria-label="主音"></select
+        ><select id="scale" aria-label="调式">
+          <option>大调</option>
+          <option>自然小调</option>
+          <option>和声小调</option>
+        </select>
+      </div>
+    </div>
+    <div id="board"></div>
+    <div class="row edits">
+      <div class="tools">
+        <span id="where"></span><button id="copy">复制</button
+        ><button id="paste" disabled>粘贴</button
+        ><button id="repeat">向后重复</button>
+      </div>
+      <span role="status" id="msg"></span>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+    <section id="panel"></section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const names = ["主旋律", "铺底", "贝斯", "鼓组"];
+    const colors = ["#cfaaFF", "#80ddce", "#ffb67e", "#f5d467"];
+    const presets = [
+      ["星光冒险", "跳跃音阶", "晚风"],
+      ["持续长音", "分解琶音", "反拍和弦"],
+      ["根音", "根五交替", "八度跳跃"],
+      ["轻快反拍", "四拍律动", "稀疏鼓点"],
+    ];
+    const tunes = [
+      [
+        [2, 4, 5, 4, 2, 1, 0, null],
+        [2, 4, 7, 5, 4, null, 2, null],
+        [3, 5, 7, 5, 3, 2, 0, null],
+        [4, null, 6, 4, 1, 2, 1, null],
+      ],
+      [
+        [0, 2, 4, 7, 6, 4, 2, 4],
+        [5, 7, 9, 7, 5, 4, 2, 0],
+        [3, 5, 7, 8, 7, 5, 3, 0],
+        [4, 6, 8, 6, 4, 3, 1, null],
+      ],
+      [
+        [7, null, 6, 4, null, 2, null, 4],
+        [5, null, 4, 2, null, 0, null, null],
+        [3, null, 5, 7, null, 5, null, 3],
+        [1, null, 4, 6, null, 4, null, null],
+      ],
+    ];
+    const waves = ["triangle", "sine", "sawtooth", "square"];
+    const scales = [
+      [0, 2, 4, 5, 7, 9, 11],
+      [0, 2, 3, 5, 7, 8, 10],
+      [0, 2, 3, 5, 7, 8, 11],
+    ];
+    const keys = ["C", "D", "E", "F", "G", "A", "B"];
+    const natural = [0, 2, 4, 5, 7, 9, 11];
+    const progressions = ["1645", "1564", "4536", "6415", "2516"];
+    const roman = ["I", "II", "III", "IV", "V", "VI", "VII"];
+    const defaults = {
+      key: 0,
+      scale: 0,
+      mode: 0,
+      bpm: 110,
+      degrees: [0, 5, 3, 4],
+      seven: [false, false, false, true],
+      overrides: {},
+      patterns: [0, 0, 0, 0],
+      lead: tunes[0],
+      mute: [false, false, false, false],
+      tones: [0, 1, 2, 0].map((wave, i) => ({
+        wave,
+        attack: i === 1 ? 90 : 8,
+        decay: 110,
+        sustain: 65,
+        release: i === 1 ? 380 : 90,
+        cutoff: i === 2 ? 800 : 3600,
+        drive: 0,
+        space: i < 2 ? 16 : 0,
+        comp: 0,
+      })),
+    };
+    const storage = "tonesteps-demo-v1";
+    let song = structuredClone(defaults);
+    try {
+      const saved = localStorage.getItem(storage);
+      if (saved) song = JSON.parse(saved);
+    } catch {}
+    let bar = 3,
+      track = 0,
+      tab = 0,
+      solo = -1,
+      clipboard,
+      historyList = [];
+    const tabs = ["和弦生成", "轨道预设", "旋律编辑", "音色调制"];
+    function snapshot() {
+      historyList.push(structuredClone(song));
+      if (historyList.length > 50) historyList.shift();
+      $("undo").disabled = false;
+    }
+    function change(edit, notice = "") {
+      snapshot();
+      edit();
+      draw();
+      $("msg").textContent = notice;
+    }
+    function pitch(degree) {
+      return (
+        natural[song.key] +
+        scales[song.scale][degree % 7] +
+        12 * Math.floor(degree / 7)
+      );
+    }
+    function spell(degree) {
+      const index = song.key + degree;
+      const accidental =
+        pitch(degree) - natural[index % 7] - 12 * Math.floor(index / 7);
+      return (
+        keys[index % 7] +
+        (accidental > 0 ? "♯" : "♭").repeat(Math.abs(accidental))
+      );
+    }
+    function chord(degree, seventh) {
+      const steps = [degree, degree + 2, degree + 4];
+      if (seventh) steps.push(degree + 6);
+      const notes = steps.map(pitch);
+      const intervals = notes.map((n) => n - notes[0]).join(",");
+      const qualities = {
+        "0,4,7": ["", "大三"],
+        "0,3,7": ["m", "小三"],
+        "0,3,6": ["dim", "减三"],
+        "0,4,8": ["aug", "增三"],
+        "0,4,7,11": ["maj7", "大七"],
+        "0,3,7,10": ["m7", "小七"],
+        "0,4,7,10": ["7", "属七"],
+        "0,3,6,10": ["m7♭5", "半减七"],
+        "0,3,6,9": ["dim7", "减七"],
+        "0,3,7,11": ["mMaj7", "小大七"],
+        "0,4,8,11": ["augMaj7", "增大七"],
+      };
+      const [suffix, quality] = qualities[intervals];
+      return {
+        name: spell(degree) + suffix,
+        notes,
+        quality,
+        spelling: steps.map(spell).join(" · "),
+      };
+    }
+    const harmony = (i) => chord(song.degrees[i], song.seven[i]);
+    function events(t, b) {
+      const fixed = song.overrides[t + "-" + b];
+      if (fixed) return fixed;
+      const notes = harmony(b).notes;
+      const root = notes[0];
+      const variant = song.patterns[t];
+      const list = [];
+      function add(step, duration, midi) {
+        list.push({ step, duration, midi });
+      }
+      if (t === 0)
+        song.lead[b].forEach((n, s) => {
+          if (n !== null) add(s, 0.86, 60 + pitch(n));
+        });
+      if (t === 1) {
+        if (variant === 0) notes.forEach((n) => add(0, 7.8, 48 + n));
+        if (variant === 1)
+          for (let s = 0; s < 8; s++) add(s, 0.9, 48 + notes[s % notes.length]);
+        if (variant === 2)
+          for (let s = 1; s < 8; s += 2)
+            notes.forEach((n) => add(s, 0.8, 48 + n));
+      }
+      if (t === 2) {
+        const low = 36 + root - (root > 11 ? 12 : 0);
+        for (let s = 0; s < 8; s += 2) {
+          const jump = [0, notes[2] - root, 12][variant];
+          add(s, 1.65, low + (s % 4 ? jump : 0));
+        }
+      }
+      if (t === 3) {
+        const beat = [
+          [0, 2, 4, 5, 6],
+          [0, 1, 2, 3, 4, 5, 6, 7],
+          [0, 4, 6],
+        ][variant];
+        beat.forEach((s) => add(s, 0.45, s % 2 ? 74 : s % 4 ? 64 : 48));
+      }
+      return list;
+    }
+
+    let context,
+      master,
+      reverb,
+      buses = [],
+      clock,
+      nextTime,
+      step = 0,
+      playing = false,
+      run = 0,
+      noise;
+    function initAudio() {
+      if (context) {
+        context.resume();
+        return;
+      }
+      context = new AudioContext();
+      master = context.createDynamicsCompressor();
+      master.threshold.value = -12;
+      master.connect(context.destination);
+      reverb = context.createConvolver();
+      const length = context.sampleRate * 1.4;
+      const impulse = context.createBuffer(2, length, context.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < data.length; i++)
+          data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 3;
+      }
+      reverb.buffer = impulse;
+      reverb.connect(master);
+      noise = context.createBuffer(1, context.sampleRate, context.sampleRate);
+      const data = noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      buses = names.map(() => {
+        const input = context.createBiquadFilter(),
+          dist = context.createWaveShaper(),
+          comp = context.createDynamicsCompressor(),
+          volume = context.createGain(),
+          send = context.createGain();
+        input.connect(dist);
+        dist.connect(comp);
+        comp.connect(volume);
+        volume.connect(master);
+        volume.connect(send);
+        send.connect(reverb);
+        return { input, dist, comp, volume, send };
+      });
+      syncAudio();
+    }
+    function syncAudio() {
+      buses.forEach((bus, t) => {
+        const tone = song.tones[t];
+        bus.input.frequency.value = tone.cutoff;
+        bus.send.gain.value = tone.space / 100;
+        bus.volume.gain.value = audible(t) ? [0.65, 0.36, 0.56, 0.8][t] : 0;
+        bus.comp.threshold.value = -tone.comp * 0.42;
+        bus.comp.ratio.value = 1 + tone.comp * 0.04;
+        if (bus.drive !== tone.drive) {
+          const k = tone.drive / 20;
+          bus.dist.curve = Float32Array.from({ length: 1024 }, (_, i) => {
+            const x = (2 * i) / 1023 - 1;
+            return k ? Math.tanh(x * (1 + k)) / (1 + k * 0.58) : x;
+          });
+          bus.drive = tone.drive;
+        }
+      });
+    }
+    function voice(t, midi, start, length, preview = false) {
+      const tone = song.tones[t];
+      const drum = t === 3;
+      const source =
+        drum && midi !== 48
+          ? context.createBufferSource()
+          : context.createOscillator();
+      if ("frequency" in source) {
+        source.type = drum ? "sine" : waves[tone.wave];
+        source.frequency.setValueAtTime(
+          drum ? 145 : 440 * 2 ** ((midi - 69) / 12),
+          start,
+        );
+        if (drum)
+          source.frequency.exponentialRampToValueAtTime(45, start + 0.1);
+      } else source.buffer = noise;
+      const amp = context.createGain();
+      const peak = drum ? (midi === 48 ? 0.36 : 0.1) : 0.16;
+      const attack = drum ? 0.002 : tone.attack / 1000;
+      const decay = drum ? 0.08 : tone.decay / 1000;
+      const sustain = drum ? 0 : tone.sustain / 100;
+      const release = drum ? 0.045 : tone.release / 1000;
+      const level =
+        length < attack
+          ? length / attack
+          : 1 - (1 - sustain) * Math.min(1, (length - attack) / decay);
+      amp.gain.setValueAtTime(0, start);
+      if (length > attack)
+        amp.gain.linearRampToValueAtTime(peak, start + attack);
+      if (length > attack + decay)
+        amp.gain.linearRampToValueAtTime(
+          peak * sustain,
+          start + attack + decay,
+        );
+      amp.gain.linearRampToValueAtTime(peak * level, start + length);
+      amp.gain.linearRampToValueAtTime(0, start + length + release);
+      source.connect(amp);
+      amp.connect(preview ? master : buses[t].input);
+      source.start(start);
+      source.stop(start + length + release + 0.01);
+      active.add(source);
+      source.onended = () => active.delete(source);
+    }
+    const active = new Set();
+    function stop() {
+      playing = false;
+      run++;
+      clearInterval(clock);
+      active.forEach((src) => src.stop());
+      active.clear();
+      $("play").textContent = "▶";
+      $("play").setAttribute("aria-label", "播放");
+      $("counter").textContent = "01 · 1";
+      document
+        .querySelectorAll(".head")
+        .forEach((el) => el.classList.remove("head"));
+    }
+    function tick() {
+      const interval = 30 / song.bpm;
+      if (nextTime < context.currentTime - 0.15)
+        nextTime = context.currentTime + 0.01;
+      while (nextTime < context.currentTime + 0.09) {
+        const b = Math.floor(step / 8),
+          s = step % 8,
+          id = run;
+        for (let t = 0; t < 4; t++) {
+          for (const event of events(t, b)) {
+            if (event.step === s)
+              voice(t, event.midi, nextTime, event.duration * interval);
+          }
+        }
+        setTimeout(
+          () => {
+            if (id !== run) return;
+            document
+              .querySelectorAll(".clip")
+              .forEach((el) =>
+                el.classList.toggle("head", +el.dataset.b === b),
+              );
+            $("board").style.setProperty("--step", s * 12.5 + "%");
+            $("counter").textContent =
+              "0" + (b + 1) + " · " + (1 + Math.floor(s / 2));
+          },
+          Math.max(0, (nextTime - context.currentTime) * 1000),
+        );
+        step = (step + 1) % 32;
+        nextTime += interval;
+      }
+    }
+    $("play").onclick = () => {
+      if (playing) return stop();
+      initAudio();
+      stop();
+      playing = true;
+      $("play").textContent = "Ⅱ";
+      $("play").setAttribute("aria-label", "停止");
+      step = 0;
+      nextTime = context.currentTime + 0.035;
+      tick();
+      clock = setInterval(tick, 25);
+    };
+    function preview(chords) {
+      initAudio();
+      stop();
+      const start = context.currentTime + 0.03;
+      chords.forEach((c, i) =>
+        c.notes.forEach((n) => voice(1, 48 + n, start + i * 0.85, 0.74, true)),
+      );
+      $("msg").textContent = "试听 " + chords.map((c) => c.name).join(" → ");
+    }
+    function audible(t) {
+      return solo >= 0 ? solo === t : !song.mute[t];
+    }
+    function el(tag, parent, cls = "", label = "") {
+      const node = document.createElement(tag);
+      node.className = cls;
+      node.textContent = label;
+      parent.append(node);
+      return node;
+    }
+    function button(parent, label, action, cls = "") {
+      const node = el("button", parent, cls, label);
+      node.onclick = action;
+      return node;
+    }
+    function showTrack(t, b) {
+      track = t;
+      bar = b;
+      tab = 1;
+      draw();
+    }
+    function drawBoard() {
+      const board = $("board");
+      board.replaceChildren();
+      const top = el("div", board, "lane");
+      el("div", top, "muted", "小节 / 4⁄4");
+      for (let b = 0; b < 4; b++)
+        button(
+          top,
+          "0" + (b + 1),
+          () => {
+            bar = b;
+            draw();
+          },
+          "bar",
+        );
+      const line = el("div", board, "lane");
+      el("div", line, "muted", "和声");
+      for (let b = 0; b < 4; b++)
+        button(
+          line,
+          harmony(b).name,
+          () => {
+            bar = b;
+            tab = 0;
+            draw();
+          },
+          "chord " + (b === bar ? "selected" : ""),
+        );
+      names.forEach((name, t) => {
+        const lane = el("div", board, "lane" + (audible(t) ? "" : " dim"));
+        lane.style.setProperty("--tone", colors[t]);
+        const label = el("div", lane, "label");
+        el("i", label);
+        const title = button(label, name, () => showTrack(t, bar), "track");
+        el("small", title, "", presets[t][song.patterns[t]]);
+        button(
+          label,
+          solo === t ? "S" : song.mute[t] ? "×" : "M",
+          () => {
+            solo = -1;
+            change(() => (song.mute[t] = !song.mute[t]));
+          },
+          "mute",
+        ).title = "静音 / 恢复";
+        for (let b = 0; b < 4; b++) {
+          const clip = button(
+            lane,
+            "",
+            () => showTrack(t, b),
+            "clip" + (track === t && bar === b ? " focus" : ""),
+          );
+          clip.dataset.b = b;
+          clip.setAttribute("aria-label", name + "第" + (b + 1) + "小节");
+          for (const event of events(t, b)) {
+            const note = el("i", clip);
+            note.style.left = 1 + event.step * 12.25 + "%";
+            note.style.width = event.duration * 12.1 + "%";
+            const offset = event.midi - [60, 48, 36, 48][t];
+            note.style.bottom = 7 + offset * 2.8 + "%";
+          }
+        }
+      });
+    }
+    const panel = $("panel");
+    function draw() {
+      $("msg").textContent = "";
+      $("title").textContent = presets[0][song.patterns[0]];
+      syncAudio();
+      drawBoard();
+      $("where").textContent = names[track] + " · 第 " + (bar + 1) + " 小节";
+      $("repeat").disabled = bar === 3;
+      $("paste").disabled = !clipboard || clipboard.track !== track;
+      $("mode").selectedIndex = song.mode;
+      $("scale").selectedIndex = song.scale;
+      $("key").selectedIndex = song.key;
+      $("bpm").value = song.bpm;
+      $("tabs").replaceChildren();
+      tabs.forEach((title, i) =>
+        button(
+          $("tabs"),
+          title,
+          () => {
+            tab = i;
+            if (i === 2) track = 0;
+            draw();
+          },
+          i === tab ? "active" : "",
+        ),
+      );
+      panel.replaceChildren();
+      [drawChords, drawPresets, drawMelody, drawTone][tab]();
+    }
+    const majorTips = [
+      "主功能 · 回到主音，让乐句落稳。接四级可以再度展开。",
+      "属准备 · 根音和三音也出现在五级七和弦中。接五级，再回一级，听紧张感怎样释放。",
+      "内敛 · 与一级有共同音。保留高声部，接六级会更平滑。",
+      "下属功能 · 承上启下。接五级能积累张力，直接回一级则更柔和。",
+      "属功能 · 导音倾向上行到主音。加上七音后，三全音让回到一级的倾向更强。也可以接六级，延迟结束。",
+      "主功能替代 · 与一级共享音符。接在五级后可以延长乐句，再去二级或四级。",
+      "属功能 · 低音离主音只差半音，试试让它上行回到一级。",
+    ];
+    function drawChords() {
+      const row = el("div", panel, "row");
+      el("h2", row, "", "第 " + (bar + 1) + " 小节");
+      const tools = el("div", row, "tools");
+      for (const isSeven of [false, true])
+        button(
+          tools,
+          isSeven ? "七和弦" : "三和弦",
+          () => change(() => (song.seven[bar] = isSeven)),
+          song.seven[bar] === isSeven ? "active" : "",
+        );
+      const list = el("div", panel, "chords");
+      const degree = song.degrees[bar];
+      for (let d = 0; d < 7; d++) {
+        const c = chord(d, song.seven[bar]);
+        const card = button(
+          list,
+          c.name,
+          () => {
+            change(() => (song.degrees[bar] = d), "已更新关联的伴奏");
+            if (!playing) preview([c]);
+          },
+          d === degree ? "active" : "",
+        );
+        const degreeLabel =
+          c.notes[1] - c.notes[0] === 3 ? roman[d].toLowerCase() : roman[d];
+        el("small", card, "", degreeLabel + " · " + c.quality);
+      }
+      const presetsRow = el("div", panel, "tools");
+      el("small", presetsRow, "", "套用进行");
+      progressions.forEach((seq) =>
+        button(presetsRow, seq, () =>
+          change(() => {
+            song.degrees = Array.from(seq, (n) => Number(n) - 1);
+          }, "已按当前调式填入四小节"),
+        ),
+      );
+      const box = el("div", panel, "note");
+      const current = harmony(bar);
+      el("strong", box, "", current.name + "　" + current.spelling);
+      const minorTips = [
+        "主和弦 · 落回小调中心。",
+        "下属功能 · 试试接五级再回一级。",
+        "三级 · 试着接六级，听共同音。",
+        "四级 · 可推向五级或柔和地回到一级。",
+        song.scale === 1
+          ? "小属和弦 · 缺少导音，回归较柔和。切换和声小调比较。"
+          : "属和弦 · 升高的第七音倾向回到主音。",
+        "六级 · 试着接四级继续展开。",
+        song.scale === 1
+          ? "降七级 · 可向三级展开。"
+          : "导音和弦 · 低音上行半音可回到主音。",
+      ];
+      el("p", box, "", (song.scale ? minorTips : majorTips)[degree]);
+      const actions = el("div", box, "tools");
+      button(actions, "▷ 试听和弦", () => preview([current]));
+      for (const target of [0, 5]) {
+        const route = [chord(1, true), chord(4, true), chord(target, false)];
+        button(actions, "▷ " + route.map((c) => c.name).join(" → "), () =>
+          preview(route),
+        );
+      }
+    }
+
+    function drawPresets() {
+      const row = el("div", panel, "row");
+      el("h2", row, "", names[track] + " · 全轨预设");
+      button(
+        row,
+        solo === track ? "结束独奏" : "独奏",
+        () => {
+          solo = solo === track ? -1 : track;
+          draw();
+        },
+        solo === track ? "active" : "",
+      );
+      const controls = el("div", panel, "tools");
+      controls.style.marginTop = "14px";
+      presets[track].forEach((name, i) =>
+        button(
+          controls,
+          name,
+          () =>
+            change(() => {
+              song.patterns[track] = i;
+              if (!track) song.lead = structuredClone(tunes[i]);
+            }, "已应用全轨预设，可撤销"),
+          song.patterns[track] === i ? "active" : "",
+        ),
+      );
+      const fixed = track + "-" + bar;
+      if (song.overrides[fixed])
+        button(controls, "恢复本小节跟随", () =>
+          change(() => delete song.overrides[fixed]),
+        );
+      const box = el("div", panel, "note");
+      const i = song.patterns[0];
+      const seq = ["1645", "1564", "4536"][i];
+      el("strong", box, "", "推荐使用 · " + presets[0][i]);
+      el(
+        "p",
+        box,
+        "",
+        seq +
+          "　" +
+          [1, 2, 3].map((t) => presets[t][i]).join(" / ") +
+          "。复制过的伴奏小节单独保留。",
+      );
+      button(
+        box,
+        "应用推荐伴奏",
+        () =>
+          change(() => {
+            song.degrees = Array.from(seq, (n) => +n - 1);
+            song.patterns = [i, i, i, i];
+          }, "已搭配和声、铺底、贝斯和鼓组"),
+        "primary",
+      );
+    }
+    function drawMelody() {
+      const row = el("div", panel, "row");
+      el("h2", row, "", "主旋律 · 第 " + (bar + 1) + " 小节");
+      el("small", row, "", "每格半拍，点亮写入，再点清除");
+      const grid = el("div", panel, "grid");
+      for (let n = 9; n >= 0; n--) {
+        el("span", grid, "", spell(n));
+        song.lead[bar].forEach((value, s) =>
+          button(
+            grid,
+            "",
+            () => {
+              change(() => (song.lead[bar][s] = value === n ? null : n));
+              if (!playing && value !== n) {
+                initAudio();
+                voice(0, 60 + pitch(n), context.currentTime, 0.25, true);
+              }
+            },
+            value === n ? "on" : "",
+          ).setAttribute("aria-label", spell(n) + " 第" + (s + 1) + "格"),
+        );
+      }
+      if (song.mode) {
+        const bass = events(2, bar);
+        const tension = song.lead[bar].findIndex(
+          (n, s) =>
+            n !== null &&
+            (60 + pitch(n) - bass[Math.floor(s / 2)].midi) % 12 === 6,
+        );
+        el(
+          "p",
+          panel,
+          "note",
+          tension >= 0
+            ? "第 " +
+                (tension + 1) +
+                " 格的旋律和贝斯相隔三全音（按八度折算）。可以保留张力，或试试移到相邻音。"
+            : "写作提示 · 留出最后两格，让贝斯独自回答，再比较完整旋律。",
+        );
+      }
+    }
+    function drawTone() {
+      el(
+        "h2",
+        panel,
+        "",
+        names[track] + " · " + (track === 3 ? "鼓组合成" : "音色调制"),
+      );
+      const tone = song.tones[track];
+      const row = el("div", panel, "tools");
+      row.style.marginTop = "12px";
+      if (track !== 3) {
+        if (song.mode)
+          ["三角波", "正弦波", "锯齿波", "方波"].forEach((name, i) =>
+            button(
+              row,
+              name,
+              () => change(() => (tone.wave = i)),
+              tone.wave === i ? "active" : "",
+            ),
+          );
+        else el("small", row, "", "切换自由创作可更换波形");
+      }
+      button(row, "恢复音色", () =>
+        change(
+          () => (song.tones[track] = structuredClone(defaults.tones[track])),
+        ),
+      );
+      const grid = el("div", panel, "knobs");
+      const params = [
+        ["attack", "起音 A", 1, 600, "ms"],
+        ["decay", "衰减 D", 5, 600, "ms"],
+        ["sustain", "持续 S", 0, 100, "%"],
+        ["release", "释音 R", 5, 1200, "ms"],
+        ["cutoff", "低通", 100, 9000, "Hz"],
+        ["drive", "失真", 0, 100, "%"],
+        ["space", "混响", 0, 100, "%"],
+        ["comp", "压缩", 0, 100, "%"],
+      ];
+      for (const [key, title, min, max, unit] of params.slice(
+        track === 3 ? 4 : 0,
+      )) {
+        const label = el("label", grid, "", title);
+        const value = el("output", label, "", tone[key] + unit);
+        const input = el("input", label);
+        Object.assign(input, { type: "range", min, max, value: tone[key] });
+        let editing = false;
+        input.oninput = () => {
+          if (!editing) snapshot();
+          editing = true;
+          tone[key] = Number(input.value);
+          value.textContent = tone[key] + unit;
+          syncAudio();
+        };
+        input.onchange = () => (editing = false);
+      }
+      el(
+        "p",
+        panel,
+        "note",
+        track === 3
+          ? "调低截止频率，听高频鼓点如何变暗。"
+          : "循环试听时拉长起音，让音头变柔。再降低低通截止频率，听高频如何逐渐消失。",
+      );
+    }
+    function copyData() {
+      return {
+        track,
+        data: structuredClone(
+          track === 0 ? song.lead[bar] : events(track, bar),
+        ),
+      };
+    }
+    function pasteAt(b, clip) {
+      if (!clip.track) song.lead[b] = structuredClone(clip.data);
+      else song.overrides[clip.track + "-" + b] = structuredClone(clip.data);
+    }
+    $("copy").onclick = () => {
+      clipboard = copyData();
+      draw();
+      $("msg").textContent = "已复制，选同轨另一小节粘贴";
+    };
+    $("paste").onclick = () =>
+      change(() => pasteAt(bar, clipboard), "已独立粘贴，可撤销");
+    $("repeat").onclick = () =>
+      change(() => {
+        pasteAt(bar + 1, copyData());
+        bar++;
+      }, "已重复到下一小节");
+    $("undo").onclick = () => {
+      song = historyList.pop();
+      $("undo").disabled = !historyList.length;
+      draw();
+      $("msg").textContent = "已撤销";
+    };
+    $("save").onclick = () => {
+      try {
+        localStorage.setItem(storage, JSON.stringify(song));
+        $("msg").textContent = "已保存到当前浏览器";
+      } catch {
+        $("msg").textContent = "保存失败，请检查浏览器存储权限";
+      }
+    };
+    keys.forEach((name) => el("option", $("key"), "", name));
+    for (const field of ["key", "scale", "mode"])
+      $(field).onchange = (e) =>
+        change(() => (song[field] = e.target.selectedIndex));
+    $("bpm").onchange = (e) =>
+      change(
+        () =>
+          (song.bpm = Math.max(60, Math.min(180, Math.round(+e.target.value)))),
+      );
+    draw();
+  </script>
+</html>

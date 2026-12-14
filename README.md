@@ -2,7 +2,11 @@
 
 一款面向编曲初学者的微信小程序。用户可以从预制乐器和分轨模板开始，写一段循环音乐，再一边听一边调整音色。系统负责自动混音。
 
-**项目阶段**　概念设计，名称暂定。仓库目前收录产品讨论稿。
+**项目阶段**　交互原型。下载 [Demo 单文件](https://raw.githubusercontent.com/1571099427-dotcom/tonesteps/main/demo/index.html) 后保存为 `index.html`，用浏览器打开并点击播放。也可以下载仓库 ZIP，解压后打开 [demo/index.html](demo/index.html)。音频由浏览器实时合成。
+
+试着在第 4 小节选择 G7，再把第 1 小节的 C 换成 Am，听循环回到开头时的区别。点轨道名称可以换预设、独奏或调音色。
+
+Demo 用四小节验证线性分轨、调内和弦、关联伴奏和音色编辑。微信小程序适配、长工程、完整自由编辑与导出属于后续工作。
 
 ## 一次创作体验
 
@@ -13,7 +17,7 @@
 - **编曲**　听出主旋律、低音和节奏各自的作用，尝试安排它们何时进入和退出。
 - **音色设计**　用同一段旋律比较不同波形、包络、滤波器和效果器，逐步把参数名称与听感对应起来。
 
-[阅读产品设计讨论稿](docs/product.md) · [参与讨论](https://github.com/1571099427-dotcom/tonesteps/issues)
+[产品设计 v0.2](docs/product.md) · [音乐知识库](docs/music-knowledge.md) · [参与讨论](https://github.com/1571099427-dotcom/tonesteps/issues)
 
 ## 协作起点
 
