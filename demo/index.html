@@ -306,27 +306,6 @@
     .note p {
       margin: 6px 0 12px;
     }
-    .knobs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-top: 16px;
-    }
-    .knobs label {
-      background: white;
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 13px;
-    }
-    output {
-      float: right;
-      font: 13px monospace;
-    }
-    input[type="range"] {
-      width: 100%;
-      display: block;
-      margin: 12px 0;
-    }
     .grid {
       display: grid;
       grid-template-columns: 36px repeat(8, 1fr);
@@ -424,12 +403,315 @@
         font-size: 15px;
         padding: 6px 0;
       }
-      .knobs {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-      }
+
       .note {
         padding: 12px;
+      }
+    }
+
+    .edits button.active {
+      background: var(--ink);
+    }
+    .studio #board,
+    .studio .edits .tools,
+    .studio .tabs {
+      display: none;
+    }
+    .studio .edits {
+      margin: 0;
+    }
+    .studio .rack {
+      margin-top: 12px;
+    }
+    .studio .transport {
+      margin: 10px 0;
+    }
+    .studio header {
+      height: 58px;
+    }
+    .rack .tip {
+      overflow-wrap: anywhere;
+    }
+    #board .bar.current {
+      color: var(--lime);
+    }
+    .clip.pinned:before {
+      content: "◆";
+      position: absolute;
+      top: 0;
+      right: 4px;
+      color: white;
+      font-size: 10px;
+    }
+    .rack {
+      background: #191e23;
+      border-radius: 18px;
+      color: #eef4ef;
+      padding: 16px;
+      box-shadow: 0 12px 30px #13192319;
+    }
+    .rack .tools {
+      gap: 6px;
+    }
+    .rack button,
+    .rack select {
+      background: #303740;
+      border: 1px solid #454d55;
+      color: #e1e8ec;
+      padding: 7px 11px;
+      font-size: 13px;
+      border-radius: 7px;
+    }
+    .rack button.active {
+      color: #101715;
+      background: var(--accent, var(--lime));
+      border-color: transparent;
+    }
+    .rack button:hover {
+      border-color: #bdc6bf;
+    }
+    .rack small {
+      color: #b6bfc7;
+      font-size: 12px;
+    }
+    .modules {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .unit {
+      border: 1px solid #393f48;
+      border-radius: 12px;
+      background: #252b32;
+      padding: 14px;
+      min-width: 0;
+    }
+    .unit h3 {
+      margin: 0;
+      font: 700 13px monospace;
+      letter-spacing: 1px;
+      color: var(--accent);
+    }
+    .unit .row {
+      min-height: 34px;
+    }
+    .unit canvas {
+      display: block;
+      width: 100%;
+      height: 118px;
+      border-radius: 7px;
+      background: #12171e;
+      margin: 10px 0;
+      touch-action: none;
+    }
+    .dials {
+      display: flex;
+      gap: 4px;
+      justify-content: space-evenly;
+    }
+    .dial {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      justify-items: center;
+      position: relative;
+      gap: 3px;
+      font-size: 12px;
+      color: #d3dae1;
+      touch-action: none;
+      user-select: none;
+      cursor: ns-resize;
+    }
+    .dial output {
+      color: var(--accent);
+      font: 12px monospace;
+    }
+    .dial .ring {
+      width: 56px;
+      height: 56px;
+      background: conic-gradient(
+        from 225deg,
+        var(--accent) var(--value),
+        #48515a var(--value) 270deg,
+        transparent 270deg
+      );
+      border-radius: 100%;
+      padding: 4px;
+    }
+    .ring i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(#454e57, #1a1e22);
+      border: 3px solid #20272c;
+      box-shadow: 0 3px 6px #1018209a;
+      border-radius: 50%;
+      transform: rotate(calc(var(--value) - 135deg));
+    }
+    .ring i:before {
+      content: "";
+      display: block;
+      width: 3px;
+      height: 10px;
+      background: var(--accent);
+      margin: 2px auto;
+      border-radius: 3px;
+    }
+    .dial.off {
+      opacity: 0.5;
+    }
+    .rack .tip {
+      font-size: 13px;
+      color: #c7d1d9;
+      min-height: 21px;
+    }
+    .rack .fx {
+      margin-top: 18px;
+      margin-bottom: 10px;
+    }
+    .rack .patches {
+      margin-top: 12px;
+    }
+    .rack .audition {
+      background: var(--lime);
+      color: #131b19;
+    }
+    .rack .audition:disabled {
+      opacity: 0.45;
+    }
+    @media (max-width: 720px) {
+      .modules {
+        grid-template-columns: 1fr;
+      }
+      .rack {
+        padding: 10px;
+      }
+      .unit {
+        padding: 10px;
+      }
+      .rack .row {
+        gap: 5px;
+      }
+      .rack .tools {
+        flex-wrap: wrap;
+      }
+      .unit canvas {
+        height: 104px;
+      }
+      .rack .dial .ring {
+        width: 49px;
+        height: 49px;
+      }
+      header .tools {
+        gap: 4px;
+      }
+      header button {
+        font-size: 12px;
+        padding: 7px 5px;
+      }
+      .edits .tools {
+        flex-wrap: wrap;
+      }
+      .tabs {
+        justify-content: space-between;
+        gap: 4px;
+      }
+    }
+    .sampleMark {
+      top: 10%;
+      height: 80% !important;
+      background: transparent !important;
+      min-width: 5px;
+    }
+    .sampleMark canvas,
+    .sampleList canvas,
+    .sampler canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .sampler {
+      margin: 14px 0;
+    }
+    .sampler > canvas {
+      height: 68px;
+      background: #13191e;
+      margin: 9px 0;
+      border-radius: 8px;
+    }
+    .sampleParams {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 16px;
+      font-size: 13px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .sampleParams input {
+      width: 100%;
+      display: block;
+      margin: 10px 0;
+      accent-color: var(--lime);
+    }
+    .sampleParams output {
+      float: right;
+      color: var(--lime);
+    }
+    .sampleParams label {
+      min-width: 0;
+    }
+    .sampleSteps {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 4px;
+      margin: 10px 0;
+    }
+    .sampleSteps button {
+      padding: 4px;
+      min-height: 52px;
+    }
+    .sampleSteps canvas {
+      height: 20px;
+      background: #222935;
+    }
+    .sampleList {
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+    .sampleList canvas {
+      height: 24px;
+      margin-top: 4px;
+    }
+    .sampleList button {
+      width: 108px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tabs {
+      overflow: auto;
+    }
+    .tabs button {
+      white-space: nowrap;
+    }
+    #board .clip {
+      height: 52px;
+    }
+    @media (max-width: 720px) {
+      .tabs {
+        gap: 12px;
+      }
+      .tabs button {
+        font-size: 13px;
+      }
+      #board .clip {
+        height: 44px;
+      }
+      .sampleList button {
+        width: 88px;
+      }
+      .sampleParams {
+        gap: 7px;
       }
     }
   </style>
@@ -440,6 +722,7 @@
       </div>
       <div class="tools">
         <button id="undo" disabled>撤销</button
+        ><button id="redo" disabled>重做</button
         ><button id="save" class="primary">保存作品</button>
       </div>
     </header>
@@ -475,7 +758,8 @@
       <div class="tools">
         <span id="where"></span><button id="copy">复制</button
         ><button id="paste" disabled>粘贴</button
-        ><button id="repeat">向后重复</button>
+        ><button id="repeat">向后重复</button
+        ><button id="cycle">循环本节</button>
       </div>
       <span role="status" id="msg"></span>
     </div>
@@ -484,13 +768,22 @@
   </main>
   <script>
     const $ = (id) => document.getElementById(id);
-    const names = ["主旋律", "铺底", "贝斯", "鼓组"];
-    const colors = ["#cfaaFF", "#80ddce", "#ffb67e", "#f5d467"];
+    const names = ["主旋律", "铺底", "贝斯", "鼓组", "采样", "FX 音效"];
+    const colors = [
+      "#cfaaFF",
+      "#80ddce",
+      "#ffb67e",
+      "#f5d467",
+      "#9bcaff",
+      "#ff99bd",
+    ];
     const presets = [
       ["星光冒险", "跳跃音阶", "晚风"],
       ["持续长音", "分解琶音", "反拍和弦"],
       ["根音", "根五交替", "八度跳跃"],
       ["轻快反拍", "四拍律动", "稀疏鼓点"],
+      ["Samples"],
+      ["Transitions"],
     ];
     const tunes = [
       [
@@ -520,7 +813,7 @@
     ];
     const keys = ["C", "D", "E", "F", "G", "A", "B"];
     const natural = [0, 2, 4, 5, 7, 9, 11];
-    const progressions = ["1645", "1564", "4536", "6415", "2516"];
+    const progressions = ["1645", "1564", "4536", "6415", "2516", "4361"];
     const roman = ["I", "II", "III", "IV", "V", "VI", "VII"];
     const defaults = {
       key: 0,
@@ -530,16 +823,29 @@
       degrees: [0, 5, 3, 4],
       seven: [false, false, false, true],
       overrides: {},
-      patterns: [0, 0, 0, 0],
+      patterns: [0, 0, 0, 0, 0, 0],
       lead: tunes[0],
-      mute: [false, false, false, false],
-      tones: [0, 1, 2, 0].map((wave, i) => ({
+      mute: names.map(() => false),
+      hits: [
+        Array.from({ length: 32 }, (_, i) =>
+          [3, 11, 19, 27].includes(i) ? "tap" : null,
+        ),
+        Array.from({ length: 32 }, (_, i) => (i === 28 ? "rise" : null)),
+      ],
+      playback: [4, 5].map(() => ({ pitch: 0, level: 65, reverse: false })),
+      kit: false,
+      tones: [0, 1, 2, 0, 0, 0].map((wave, i) => ({
         wave,
         attack: i === 1 ? 90 : 8,
         decay: 110,
         sustain: 65,
         release: i === 1 ? 380 : 90,
-        cutoff: i === 2 ? 800 : 3600,
+        resonance: 0,
+        filter: "lowpass",
+        rate: 2,
+        depth: 0,
+        bypass: {},
+        cutoff: i === 2 ? 800 : i >= 3 ? 13000 : 3600,
         drive: 0,
         space: i < 2 ? 16 : 0,
         comp: 0,
@@ -549,16 +855,32 @@
     let song = structuredClone(defaults);
     try {
       const saved = localStorage.getItem(storage);
-      if (saved) song = JSON.parse(saved);
+      if (saved) {
+        const project = JSON.parse(saved);
+        project.tones = defaults.tones.map((tone, i) => ({
+          ...structuredClone(tone),
+          ...project.tones[i],
+        }));
+        song = { ...structuredClone(defaults), ...project };
+        song.patterns = names.map((_, i) => project.patterns[i] ?? 0);
+        song.mute = names.map((_, i) => project.mute[i] ?? false);
+        if (!project.hits) song.hits.forEach((row) => row.fill(null));
+      }
     } catch {}
-    let bar = 3,
+    let expanded = false;
+    let bar = 0,
       track = 0,
       tab = 0,
       solo = -1,
       clipboard,
-      historyList = [];
-    const tabs = ["和弦生成", "轨道预设", "旋律编辑", "音色调制"];
+      historyList = [],
+      future = [],
+      looping = false,
+      cursor = -1;
+    const tabs = ["和弦生成", "轨道预设", "旋律编辑", "音色调制", "采样 / FX"];
     function snapshot() {
+      future = [];
+      $("redo").disabled = true;
       historyList.push(structuredClone(song));
       if (historyList.length > 50) historyList.shift();
       $("undo").disabled = false;
@@ -613,6 +935,7 @@
     }
     const harmony = (i) => chord(song.degrees[i], song.seven[i]);
     function events(t, b) {
+      if (t >= 4) return hitEvents(t, b);
       const fixed = song.overrides[t + "-" + b];
       if (fixed) return fixed;
       const notes = harmony(b).notes;
@@ -693,33 +1016,95 @@
         input.connect(dist);
         dist.connect(comp);
         comp.connect(volume);
-        volume.connect(master);
-        volume.connect(send);
+        const duck = context.createGain();
+        volume.connect(duck);
+        duck.connect(master);
+        duck.connect(send);
         send.connect(reverb);
-        return { input, dist, comp, volume, send };
+        const lfo = context.createOscillator(),
+          depth = context.createGain();
+        lfo.connect(depth);
+        depth.connect(input.detune);
+        const origin = context.currentTime;
+        lfo.start(origin);
+        return {
+          input,
+          dist,
+          comp,
+          volume,
+          send,
+          duck,
+          lfo,
+          depth,
+          origin,
+          phase: 0,
+          rate: lfo.frequency.value,
+        };
       });
       syncAudio();
     }
     function syncAudio() {
       buses.forEach((bus, t) => {
         const tone = song.tones[t];
-        bus.input.frequency.value = tone.cutoff;
-        bus.send.gain.value = tone.space / 100;
-        bus.volume.gain.value = audible(t) ? [0.65, 0.36, 0.56, 0.8][t] : 0;
-        bus.comp.threshold.value = -tone.comp * 0.42;
-        bus.comp.ratio.value = 1 + tone.comp * 0.04;
-        if (bus.drive !== tone.drive) {
-          const k = tone.drive / 20;
+        bus.input.type = tone.filter;
+        bus.input.Q.value = tone.resonance;
+        if (bus.cutoff !== tone.cutoff) {
+          if (bus.cutoff === undefined) bus.input.frequency.value = tone.cutoff;
+          else
+            bus.input.frequency.setTargetAtTime(
+              tone.cutoff,
+              context.currentTime,
+              0.01,
+            );
+          bus.cutoff = tone.cutoff;
+        }
+        if (bus.rate !== tone.rate) {
+          const now = context.currentTime;
+          bus.phase = (bus.phase + (now - bus.origin) * bus.rate) % 1;
+          bus.origin = now;
+          bus.rate = tone.rate;
+          bus.lfo.frequency.value = tone.rate;
+        }
+        bus.depth.gain.value = tone.depth * 12;
+        const drive = tone.bypass.drive ? 0 : tone.drive;
+        const compression = tone.bypass.comp ? 0 : tone.comp;
+        bus.send.gain.value = tone.bypass.space ? 0 : tone.space / 100;
+        bus.volume.gain.value = audible(t)
+          ? [0.65, 0.36, 0.56, 0.8, 0.75, 0.65][t]
+          : 0;
+        bus.comp.threshold.value = -compression * 0.42;
+        bus.comp.ratio.value = 1 + compression * 0.04;
+        if (bus.drive !== drive) {
+          const k = drive / 20;
           bus.dist.curve = Float32Array.from({ length: 1024 }, (_, i) => {
             const x = (2 * i) / 1023 - 1;
             return k ? Math.tanh(x * (1 + k)) / (1 + k * 0.58) : x;
           });
-          bus.drive = tone.drive;
+          bus.drive = drive;
         }
       });
     }
+    const previewTone = {
+      wave: 0,
+      attack: 8,
+      decay: 120,
+      sustain: 65,
+      release: 95,
+    };
     function voice(t, midi, start, length, preview = false) {
-      const tone = song.tones[t];
+      if (t === 3 && song.kit && bank.has("local-kick")) {
+        playSample(
+          t,
+          midi === 48
+            ? "local-kick"
+            : midi === 64
+              ? "local-snare"
+              : "local-hat",
+          start,
+        );
+        return;
+      }
+      const tone = preview ? previewTone : song.tones[t];
       const drum = t === 3;
       const source =
         drum && midi !== 48
@@ -756,18 +1141,31 @@
       amp.gain.linearRampToValueAtTime(0, start + length + release);
       source.connect(amp);
       amp.connect(preview ? master : buses[t].input);
+      if (!preview) buses[t].trigger = { start, length, tone: { ...tone } };
       source.start(start);
       source.stop(start + length + release + 0.01);
       active.add(source);
-      source.onended = () => active.delete(source);
+      if (preview) previews.add(source);
+      source.onended = () => {
+        active.delete(source);
+        previews.delete(source);
+      };
     }
-    const active = new Set();
+    const active = new Set(),
+      previews = new Set();
     function stop() {
       playing = false;
       run++;
       clearInterval(clock);
+      cursor = -1;
       active.forEach((src) => src.stop());
       active.clear();
+      previews.clear();
+      for (const bus of buses) {
+        bus.trigger = null;
+        bus.duck.gain.cancelScheduledValues(context.currentTime);
+        bus.duck.gain.value = 1;
+      }
       $("play").textContent = "▶";
       $("play").setAttribute("aria-label", "播放");
       $("counter").textContent = "01 · 1";
@@ -780,18 +1178,21 @@
       if (nextTime < context.currentTime - 0.15)
         nextTime = context.currentTime + 0.01;
       while (nextTime < context.currentTime + 0.09) {
+        if (looping) step = bar * 8 + (step % 8);
         const b = Math.floor(step / 8),
           s = step % 8,
           id = run;
-        for (let t = 0; t < 4; t++) {
+        for (let t = 0; t < names.length; t++) {
           for (const event of events(t, b)) {
-            if (event.step === s)
-              voice(t, event.midi, nextTime, event.duration * interval);
+            if (event.step !== s) continue;
+            if (t >= 4) playSample(t, event.sample, nextTime);
+            else voice(t, event.midi, nextTime, event.duration * interval);
           }
         }
         setTimeout(
           () => {
             if (id !== run) return;
+            cursor = b;
             document
               .querySelectorAll(".clip")
               .forEach((el) =>
@@ -812,17 +1213,23 @@
       initAudio();
       stop();
       playing = true;
-      $("play").textContent = "Ⅱ";
+      $("play").textContent = "■";
       $("play").setAttribute("aria-label", "停止");
-      step = 0;
+      step = looping ? bar * 8 : 0;
       nextTime = context.currentTime + 0.035;
       tick();
       clock = setInterval(tick, 25);
     };
     function preview(chords) {
       initAudio();
-      stop();
+      for (const source of previews) source.stop();
+      previews.clear();
       const start = context.currentTime + 0.03;
+      for (const bus of buses) {
+        bus.duck.gain.cancelScheduledValues(start);
+        bus.duck.gain.setTargetAtTime(0.07, start, 0.012);
+        bus.duck.gain.setTargetAtTime(1, start + chords.length * 0.85, 0.03);
+      }
       chords.forEach((c, i) =>
         c.notes.forEach((n) => voice(1, 48 + n, start + i * 0.85, 0.74, true)),
       );
@@ -844,9 +1251,11 @@
       return node;
     }
     function showTrack(t, b) {
+      if (tab === 3 && solo === track) solo = t;
       track = t;
       bar = b;
-      tab = 1;
+      if (t >= 4) tab = 4;
+      else if (tab !== 3 && !(tab === 2 && t === 0)) tab = 1;
       draw();
     }
     function drawBoard() {
@@ -862,7 +1271,7 @@
             bar = b;
             draw();
           },
-          "bar",
+          "bar" + (bar === b ? " current" : ""),
         );
       const line = el("div", board, "lane");
       el("div", line, "muted", "和声");
@@ -882,12 +1291,25 @@
         lane.style.setProperty("--tone", colors[t]);
         const label = el("div", lane, "label");
         el("i", label);
-        const title = button(label, name, () => showTrack(t, bar), "track");
+        const title = button(
+          label,
+          name,
+          () => {
+            if (tab !== 3) tab = 1;
+            showTrack(t, bar);
+          },
+          "track",
+        );
         el("small", title, "", presets[t][song.patterns[t]]);
         button(
           label,
           solo === t ? "S" : song.mute[t] ? "×" : "M",
           () => {
+            if (solo === t) {
+              solo = -1;
+              draw();
+              return;
+            }
             solo = -1;
             change(() => (song.mute[t] = !song.mute[t]));
           },
@@ -901,11 +1323,27 @@
             "clip" + (track === t && bar === b ? " focus" : ""),
           );
           clip.dataset.b = b;
+          if (playing && cursor === b) clip.classList.add("head");
+          if (song.overrides[t + "-" + b]) {
+            clip.classList.add("pinned");
+            clip.title = "独立片段 · 可在轨道预设恢复跟随";
+          }
           clip.setAttribute("aria-label", name + "第" + (b + 1) + "小节");
           for (const event of events(t, b)) {
             const note = el("i", clip);
             note.style.left = 1 + event.step * 12.25 + "%";
             note.style.width = event.duration * 12.1 + "%";
+            if (t >= 4) {
+              note.className = "sampleMark";
+              note.style.width =
+                Math.min(event.duration, 8 - event.step) * 12.2 + "%";
+              paintPeaks(
+                note,
+                bank.get(event.sample),
+                song.playback[t - 4].reverse,
+              );
+              continue;
+            }
             const offset = event.midi - [60, 48, 36, 48][t];
             note.style.bottom = 7 + offset * 2.8 + "%";
           }
@@ -913,14 +1351,23 @@
       });
     }
     const panel = $("panel");
+    let animationFrame;
     function draw() {
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      document.body.classList.toggle("studio", expanded && tab === 3);
       $("msg").textContent = "";
       $("title").textContent = presets[0][song.patterns[0]];
       syncAudio();
       drawBoard();
-      $("where").textContent = names[track] + " · 第 " + (bar + 1) + " 小节";
+      $("where").textContent =
+        (tab === 0 ? "和声" : names[track]) + " · 第 " + (bar + 1) + " 小节";
+      $("cycle").classList.toggle("active", looping);
+      $("cycle").textContent = looping ? "本节循环中" : "循环本节";
+      document.querySelector(".transport small").firstChild.textContent =
+        looping ? "循环第 " + (bar + 1) + " 小节　" : "四小节循环　";
       $("repeat").disabled = bar === 3;
-      $("paste").disabled = !clipboard || clipboard.track !== track;
+      $("paste").disabled =
+        !clipboard || clipboard.track !== (tab === 0 ? "harmony" : track);
       $("mode").selectedIndex = song.mode;
       $("scale").selectedIndex = song.scale;
       $("key").selectedIndex = song.key;
@@ -933,13 +1380,15 @@
           () => {
             tab = i;
             if (i === 2) track = 0;
+            if (i === 4 && track < 4) track = 4;
+            if (i === 1 && track >= 4) track = 3;
             draw();
           },
           i === tab ? "active" : "",
         ),
       );
       panel.replaceChildren();
-      [drawChords, drawPresets, drawMelody, drawTone][tab]();
+      [drawChords, drawPresets, drawMelody, drawTone, drawSamples][tab]();
     }
     const majorTips = [
       "主功能 · 回到主音，让乐句落稳。接四级可以再度展开。",
@@ -1027,6 +1476,13 @@
         solo === track ? "active" : "",
       );
       const controls = el("div", panel, "tools");
+      if (track === 3 && bank.has("local-kick"))
+        button(
+          row,
+          song.kit ? "切回合成鼓" : "使用本地鼓组",
+          () => change(() => (song.kit = !song.kit)),
+          song.kit ? "active" : "",
+        );
       controls.style.marginTop = "14px";
       presets[track].forEach((name, i) =>
         button(
@@ -1064,7 +1520,7 @@
         () =>
           change(() => {
             song.degrees = Array.from(seq, (n) => +n - 1);
-            song.patterns = [i, i, i, i];
+            song.patterns.splice(0, 4, i, i, i, i);
           }, "已搭配和声、铺底、贝斯和鼓组"),
         "primary",
       );
@@ -1084,7 +1540,7 @@
               change(() => (song.lead[bar][s] = value === n ? null : n));
               if (!playing && value !== n) {
                 initAudio();
-                voice(0, 60 + pitch(n), context.currentTime, 0.25, true);
+                voice(0, 60 + pitch(n), context.currentTime, 0.25);
               }
             },
             value === n ? "on" : "",
@@ -1110,86 +1566,899 @@
         );
       }
     }
+
+    const parameters = {
+      attack: [
+        "起音",
+        1,
+        600,
+        "ms",
+        "声音到达峰值的时间。拉长后，短音的音头会变柔。",
+      ],
+      decay: [
+        "衰减",
+        5,
+        900,
+        "ms",
+        "起音后回落到持续电平的时间。调低持续电平更容易听清。",
+      ],
+      sustain: ["持续", 0, 100, "%", "长按时保留的音量。设为零可以做拨弦音。"],
+      release: [
+        "释音",
+        5,
+        1600,
+        "ms",
+        "松开后声音消退的时间。长尾音可以连接相邻音符。",
+      ],
+      cutoff: [
+        "截止",
+        60,
+        16000,
+        "Hz",
+        "低通削弱高频，高通削弱低频。左右拖动曲线可以扫频。",
+      ],
+      resonance: ["共振", 0, 16, "dB", "强调截止频率附近的声音。"],
+      rate: [
+        "速度",
+        0.1,
+        10,
+        "Hz",
+        "LFO 每秒扫动截止频率的次数。把深度调高就能听到。",
+      ],
+      depth: ["深度", 0, 100, "%", "调制范围从零到上下各一个八度。"],
+      drive: ["失真", 0, 100, "%", "增加泛音，让波形更粗粝。"],
+      space: ["混响", 0, 100, "%", "增加送入混响的声音，听停顿中的空间尾音。"],
+      comp: ["压缩", 0, 100, "%", "缩小重音和轻音的音量差。"],
+    };
+    function pointerGesture(node, start, move) {
+      node.onpointerdown = (e) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        const update = start(e);
+        if (!update) return;
+        node.setPointerCapture(e.pointerId);
+        node.onpointermove = (event) => {
+          if (event.pointerId === e.pointerId) move(update, event);
+        };
+        node.onlostpointercapture = () => {
+          node.onpointermove = null;
+        };
+      };
+    }
     function drawTone() {
-      el(
-        "h2",
-        panel,
-        "",
-        names[track] + " · " + (track === 3 ? "鼓组合成" : "音色调制"),
-      );
       const tone = song.tones[track];
-      const row = el("div", panel, "tools");
-      row.style.marginTop = "12px";
-      if (track !== 3) {
-        if (song.mode)
-          ["三角波", "正弦波", "锯齿波", "方波"].forEach((name, i) =>
-            button(
-              row,
-              name,
-              () => change(() => (tone.wave = i)),
-              tone.wave === i ? "active" : "",
-            ),
-          );
-        else el("small", row, "", "切换自由创作可更换波形");
-      }
-      button(row, "恢复音色", () =>
+      const rack = el("div", panel, "rack");
+      const toolbar = el("div", rack, "row");
+      const heading = el("div", toolbar, "tools");
+      const instrument = el("select", heading);
+      instrument.setAttribute("aria-label", "音色轨道");
+      names.forEach((name) => el("option", instrument, "", name));
+      instrument.selectedIndex = track;
+      instrument.onchange = () => {
+        if (solo === track) solo = instrument.selectedIndex;
+        track = instrument.selectedIndex;
+        draw();
+      };
+      button(heading, expanded ? "返回编曲" : "展开音色", () => {
+        expanded = !expanded;
+        draw();
+        if (expanded) window.scrollTo(0, 0);
+        else $("tabs").scrollIntoView({ block: "center" });
+      });
+      const tools = el("div", toolbar, "tools");
+      button(
+        tools,
+        solo === track ? "结束独奏" : "独奏",
+        () => {
+          solo = solo === track ? -1 : track;
+          draw();
+        },
+        solo === track ? "active" : "",
+      );
+      button(tools, "恢复默认", () =>
         change(
           () => (song.tones[track] = structuredClone(defaults.tones[track])),
         ),
       );
-      const grid = el("div", panel, "knobs");
-      const params = [
-        ["attack", "起音 A", 1, 600, "ms"],
-        ["decay", "衰减 D", 5, 600, "ms"],
-        ["sustain", "持续 S", 0, 100, "%"],
-        ["release", "释音 R", 5, 1200, "ms"],
-        ["cutoff", "低通", 100, 9000, "Hz"],
-        ["drive", "失真", 0, 100, "%"],
-        ["space", "混响", 0, 100, "%"],
-        ["comp", "压缩", 0, 100, "%"],
-      ];
-      for (const [key, title, min, max, unit] of params.slice(
-        track === 3 ? 4 : 0,
-      )) {
-        const label = el("label", grid, "", title);
-        const value = el("output", label, "", tone[key] + unit);
-        const input = el("input", label);
-        Object.assign(input, { type: "range", min, max, value: tone[key] });
-        let editing = false;
-        input.oninput = () => {
-          if (!editing) snapshot();
-          editing = true;
-          tone[key] = Number(input.value);
-          value.textContent = tone[key] + unit;
-          syncAudio();
+      const listen = button(
+        tools,
+        "▶ 试听",
+        () => {
+          initAudio();
+          const start = context.currentTime + 0.02;
+          if (track >= 4) playSample(track, selected[track - 4], start);
+          else if (track === 3)
+            [48, 74, 64, 74].forEach((m, i) =>
+              voice(track, m, start + i * 0.18, 0.13),
+            );
+          else voice(track, [60, 55, 40][track], start, 1.5);
+        },
+        "audition",
+      );
+      listen.disabled = !audible(track);
+      const modules = el("div", rack, "modules");
+      const tip = el(
+        "p",
+        rack,
+        "tip",
+        listen.disabled
+          ? "当前轨道静音，点独奏即可试听。"
+          : "上下拖动旋钮，双击复位。拖动曲线控制点可直接调节。",
+      );
+      const refreshers = [];
+      const animations = [];
+      function unit(title, color) {
+        const block = el("div", modules, "unit");
+        block.style.setProperty("--accent", color);
+        const row = el("div", block, "row");
+        el("h3", row, "", title);
+        return [block, row];
+      }
+      function setRatio(key, v) {
+        const [, min, max] = parameters[key];
+        const ratio = Math.min(1, Math.max(0, v));
+        const value =
+          key === "cutoff"
+            ? min * (max / min) ** ratio
+            : min + ratio * (max - min);
+        tone[key] = Number(value.toFixed(key === "rate" ? 1 : 0));
+      }
+      function ratio(key) {
+        const [, min, max] = parameters[key];
+        return key === "cutoff"
+          ? Math.log(tone[key] / min) / Math.log(max / min)
+          : (tone[key] - min) / (max - min);
+      }
+      function refresh(key) {
+        syncAudio();
+        refreshers.forEach((fn) => fn());
+        tip.textContent = parameters[key][4];
+      }
+      function dials(block, keys) {
+        const row = el("div", block, "dials");
+        for (const key of keys) {
+          const [label, min, max, unit, description] = parameters[key];
+          const dial = el("div", row, "dial");
+          dial.tabIndex = 0;
+          dial.setAttribute("role", "slider");
+          dial.setAttribute("aria-label", label);
+          dial.setAttribute("aria-valuemin", min);
+          dial.setAttribute("aria-valuemax", max);
+          dial.title = description;
+          el("i", el("div", dial, "ring"));
+          el("span", dial, "", label);
+          const value = el("output", dial);
+          refreshers.push(() => {
+            dial.style.setProperty("--value", ratio(key) * 270 + "deg");
+            dial.setAttribute("aria-valuenow", tone[key]);
+            dial.setAttribute("aria-valuetext", tone[key] + unit);
+            dial.classList.toggle("off", !!tone.bypass[key]);
+            value.textContent = tone[key] + unit;
+          });
+          dial.onfocus = () => (tip.textContent = description);
+          dial.ondblclick = () => {
+            snapshot();
+            tone[key] = defaults.tones[track][key];
+            refresh(key);
+          };
+          dial.onkeydown = (e) => {
+            const delta = {
+              ArrowUp: 1,
+              ArrowRight: 1,
+              ArrowLeft: -1,
+              ArrowDown: -1,
+            }[e.key];
+            if (!delta) return;
+            e.preventDefault();
+            snapshot();
+            setRatio(key, ratio(key) + delta * 0.02);
+            refresh(key);
+          };
+          pointerGesture(
+            dial,
+            (e) => {
+              tip.textContent = description;
+              return { start: ratio(key), y: e.clientY };
+            },
+            (drag, e) => {
+              if (!drag.moved) {
+                snapshot();
+                drag.moved = true;
+              }
+              setRatio(key, drag.start + (drag.y - e.clientY) / 145);
+              refresh(key);
+            },
+          );
+        }
+      }
+      function graph(block, color, points, handles = () => []) {
+        const canvas = el("canvas", block);
+        canvas.width = 800;
+        canvas.height = 240;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(2, 2);
+        refreshers.push(() => {
+          ctx.clearRect(0, 0, 400, 120);
+          ctx.fillStyle = "#26303b";
+          for (let i = 20; i < 400; i += 20) ctx.fillRect(i, 0, 0.6, 120);
+          for (let i = 20; i < 120; i += 20) ctx.fillRect(0, i, 400, 0.6);
+          ctx.beginPath();
+          for (const [x, y] of points()) ctx.lineTo(x, y);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.lineTo(400, 120);
+          ctx.lineTo(0, 120);
+          const fill = ctx.createLinearGradient(0, 0, 0, 120);
+          fill.addColorStop(0, color + "48");
+          fill.addColorStop(1, color + "02");
+          ctx.fillStyle = fill;
+          ctx.fill();
+          for (const [x, y] of handles()) {
+            ctx.beginPath();
+            ctx.arc(x, y, 5, 0, Math.PI * 2);
+            ctx.fillStyle = "#182026";
+            ctx.fill();
+            ctx.stroke();
+          }
+        });
+        return canvas;
+      }
+      function coords(canvas, e) {
+        const rect = canvas.getBoundingClientRect();
+        return [
+          ((e.clientX - rect.left) * 400) / rect.width,
+          ((e.clientY - rect.top) * 120) / rect.height,
+        ];
+      }
+      function curve(fn) {
+        return Array.from({ length: 401 }, (_, x) => [x, fn(x)]);
+      }
+      if (track < 3) {
+        const [osc, header] = unit("OSC  /  振荡器", "#c6a6ff");
+        const labels = ["三角波", "正弦波", "锯齿波", "方波"];
+        if (song.mode) {
+          const select = el("select", header);
+          select.setAttribute("aria-label", "波形");
+          labels.forEach((name) => el("option", select, "", name));
+          select.selectedIndex = tone.wave;
+          select.onchange = () =>
+            change(() => (tone.wave = select.selectedIndex));
+        } else
+          el("small", header, "", labels[tone.wave] + " · 自由创作可换波形");
+        graph(osc, "#c6a6ff", () =>
+          curve((x) => {
+            const phase = (x / 200) % 1;
+            const sine = Math.sin(phase * 2 * Math.PI);
+            return (
+              60 -
+              43 *
+                [
+                  (2 / Math.PI) * Math.asin(sine),
+                  sine,
+                  2 * phase - 1,
+                  phase < 0.5 ? 1 : -1,
+                ][tone.wave]
+            );
+          }),
+        );
+        el("small", osc, "", "快速设置包络");
+        const patches = el("div", osc, "tools patches");
+        for (const [name, values] of Object.entries({
+          拨弦: [4, 220, 0, 80],
+          主音: [10, 140, 75, 180],
+          铺底: [420, 480, 80, 1100],
+        })) {
+          button(patches, name, () => {
+            snapshot();
+            [tone.attack, tone.decay, tone.sustain, tone.release] = values;
+            refresh("attack");
+            tip.textContent = "已应用" + name + "包络，点试听比较音头和尾音。";
+          });
+        }
+        const [env, envHead] = unit("ENV  /  音量包络", "#87e4c9");
+        el("small", envHead, "", "拖动圆点");
+        function envelope() {
+          const peak = 18 + ratio("attack") * 98;
+          const sustain = peak + 25 + ratio("decay") * 92;
+          const y = 108 - ratio("sustain") * 96;
+          return [
+            [peak, 12],
+            [sustain, y],
+            [275, y],
+            [295 + ratio("release") * 95, 108],
+          ];
+        }
+        const chart = graph(
+          env,
+          "#87e4c9",
+          () => [[0, 108], ...envelope(), [400, 108]],
+          envelope,
+        );
+        const paintEnvelope = refreshers.at(-1);
+        let markerVisible = false;
+        animations.push((bus) => {
+          const note = bus?.trigger;
+          const age = note ? (context.currentTime - note.start) * 1000 : -1;
+          if (
+            !note ||
+            age < 0 ||
+            age > note.length * 1000 + note.tone.release
+          ) {
+            if (markerVisible) paintEnvelope();
+            markerVisible = false;
+            return;
+          }
+          paintEnvelope();
+          markerVisible = true;
+          const [peak, settle, hold, tail] = envelope();
+          const { attack, decay, release } = note.tone;
+          const duration = note.length * 1000;
+          function held(time) {
+            if (time < attack)
+              return interpolate([0, 108], peak, time / attack);
+            if (time < attack + decay)
+              return interpolate(peak, settle, (time - attack) / decay);
+            return interpolate(
+              settle,
+              hold,
+              (time - attack - decay) / Math.max(1, duration - attack - decay),
+            );
+          }
+          function interpolate(a, b, p) {
+            return a.map((v, i) => v + (b[i] - v) * p);
+          }
+          const [x, y] =
+            age < duration
+              ? held(age)
+              : interpolate(held(duration), tail, (age - duration) / release);
+          const ctx = chart.getContext("2d");
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = "white";
+          ctx.fill();
+        });
+        chart.style.cursor = "crosshair";
+        pointerGesture(
+          chart,
+          (e) => {
+            const [x, y] = coords(chart, e);
+            const distances = envelope().map(([px, py]) =>
+              Math.hypot(px - x, py - y),
+            );
+            return { index: distances.indexOf(Math.min(...distances)) };
+          },
+          (drag, e) => {
+            if (!drag.moved) {
+              snapshot();
+              drag.moved = true;
+            }
+            const [x, y] = coords(chart, e);
+            const i = drag.index;
+            if (i === 0) setRatio("attack", (x - 18) / 98);
+            if (i === 1) setRatio("decay", (x - envelope()[0][0] - 25) / 92);
+            if (i === 1 || i === 2) setRatio("sustain", (108 - y) / 96);
+            if (i === 3) setRatio("release", (x - 295) / 95);
+            refresh(["attack", "decay", "sustain", "release"][i]);
+          },
+        );
+        dials(env, ["attack", "decay", "sustain", "release"]);
+      }
+
+      const [filter, filterHead] = unit("FILTER  /  滤波 · LFO", "#94ceff");
+      const types = el("div", filterHead, "tools");
+      for (const [key, label] of [
+        ["lowpass", "低通"],
+        ["highpass", "高通"],
+      ]) {
+        button(
+          types,
+          label,
+          () => change(() => (tone.filter = key)),
+          tone.filter === key ? "active" : "",
+        );
+      }
+      // Biquad magnitude, using the same dB resonance as the audio filter.
+      let sweep = 1;
+      function response() {
+        const sampleRate = context?.sampleRate || 48000;
+        const center = Math.tan(
+          (Math.PI * Math.min(sampleRate * 0.49, tone.cutoff * sweep)) /
+            sampleRate,
+        );
+        const q = 10 ** (tone.resonance / 20);
+        return curve((x) => {
+          const hz = 60 * (16000 / 60) ** ((x - 12) / 376);
+          const r = Math.tan((Math.PI * hz) / sampleRate) / center;
+          const gain =
+            (tone.filter === "lowpass" ? 1 : r * r) /
+            Math.hypot(1 - r * r, r / q);
+          return Math.min(114, 44 - 40 * Math.log10(gain));
+        });
+      }
+      const filterGraph = graph(filter, "#94ceff", response, () => [
+        [12 + ratio("cutoff") * 376, 44 - tone.resonance * 2],
+      ]);
+      const paintFilter = refreshers.at(-1);
+      animations.push((bus) => {
+        if (!bus || (!tone.depth && sweep === 1)) return;
+        const phase = bus.phase + (context.currentTime - bus.origin) * bus.rate;
+        sweep = 2 ** ((Math.sin(phase * Math.PI * 2) * tone.depth) / 100);
+        paintFilter();
+      });
+      filterGraph.style.cursor = "crosshair";
+      pointerGesture(
+        filterGraph,
+        () => ({}),
+        (drag, e) => {
+          if (!drag.moved) {
+            snapshot();
+            drag.moved = true;
+          }
+          const [x, y] = coords(filterGraph, e);
+          setRatio("cutoff", (x - 12) / 376);
+          setRatio("resonance", (44 - y) / 32);
+          refresh("cutoff");
+        },
+      );
+      dials(filter, ["cutoff", "resonance", "rate", "depth"]);
+      const [fx, fxHead] = unit("FX  /  效果链", "#ffbb86");
+      el("small", fxHead, "", "点名称旁通");
+      const chain = el("div", fx, "tools fx");
+      for (const k of ["drive", "comp", "space"]) {
+        const toggle = button(
+          chain,
+          parameters[k][0],
+          () => change(() => (tone.bypass[k] = !tone.bypass[k])),
+          tone.bypass[k] ? "" : "active",
+        );
+        toggle.setAttribute("aria-pressed", !tone.bypass[k]);
+      }
+      dials(fx, ["drive", "comp", "space"]);
+      el(
+        "p",
+        fx,
+        "tip fx",
+        "失真增加泛音，压缩收紧动态，混响在音符结束后留下空间尾音。",
+      );
+      refreshers.forEach((fn) => fn());
+      function animate() {
+        animations.forEach((render) => render(buses[track]));
+        animationFrame = requestAnimationFrame(animate);
+      }
+      animate();
+    }
+    const bank = new Map();
+    const selected = ["tap", "rise"];
+    const sampleRate = 32000;
+    function registerSample(id, name, kind, data, source) {
+      const peaks = [];
+      for (let i = 0; i < 64; i++) {
+        let max = 0;
+        for (
+          let j = Math.floor((i * data.length) / 64);
+          j < ((i + 1) * data.length) / 64;
+          j++
+        )
+          max = Math.max(max, Math.abs(data[j]));
+        peaks.push(max);
+      }
+      bank.set(id, { id, name, kind, data, source, peaks, buffers: [] });
+    }
+    function unpack(item, source) {
+      const bytes = Uint8Array.from(atob(item.pcm), (c) => c.charCodeAt(0));
+      registerSample(
+        item.id,
+        item.name,
+        item.kind,
+        Float32Array.from(new Int16Array(bytes.buffer), (n) => n / 32768),
+        source,
+      );
+    }
+    function generate(id, name, kind, duration, fn) {
+      const data = new Float32Array(sampleRate * duration);
+      for (let i = 0; i < data.length; i++) {
+        const t = i / sampleRate;
+        data[i] =
+          fn(t, t / duration, Math.random() * 2 - 1) *
+          Math.min(1, t * 400, (duration - t) * 100);
+      }
+      registerSample(id, name, kind, data, "内置");
+    }
+    const tau = Math.PI * 2;
+    generate(
+      "tap",
+      "木鱼",
+      4,
+      0.14,
+      (t) => Math.sin(tau * 870 * t) * Math.exp(-42 * t),
+    );
+    generate(
+      "snap",
+      "拍手",
+      4,
+      0.2,
+      (t, p, n) =>
+        n * Math.exp(-24 * t) * (0.4 + 0.6 * Math.abs(Math.cos(t * 180))),
+    );
+    generate("tick", "沙粒", 4, 0.11, (t, p, n) => n * Math.exp(-53 * t));
+    generate(
+      "drop",
+      "气泡",
+      4,
+      0.35,
+      (t) => Math.sin(tau * (310 * t + 850 * t * t)) * Math.exp(-13 * t),
+    );
+    generate(
+      "rise",
+      "上升扫频",
+      5,
+      1,
+      (t, p, n) =>
+        (0.32 * Math.sin(tau * (160 * t + 530 * t * t)) + 0.6 * n) * p * p,
+    );
+    generate(
+      "fall",
+      "下坠",
+      5,
+      1.2,
+      (t, p, n) =>
+        (0.7 * Math.sin(tau * (60 * t + 18 * (1 - Math.exp(-12 * t)))) +
+          0.3 * n) *
+        Math.exp(-4 * t),
+    );
+    generate(
+      "air",
+      "掠过",
+      5,
+      0.65,
+      (t, p, n) => 0.55 * n * Math.sin(Math.PI * p) ** 4,
+    );
+    generate(
+      "hit",
+      "冲击",
+      5,
+      0.9,
+      (t, p, n) => (Math.sin(360 * t) * 0.58 + n * 0.42) * Math.exp(-7 * t),
+    );
+    let samplePreview;
+    function playSample(t, id, at, preview = false) {
+      const item = bank.get(id);
+      if (!item) return;
+      const conf = song.playback[t - 4] || {
+        reverse: false,
+        pitch: 0,
+        level: 90,
+      };
+      const slot = Number(conf.reverse);
+      if (!item.buffers[slot]) {
+        const buffer = context.createBuffer(1, item.data.length, sampleRate);
+        buffer.getChannelData(0).set(item.data);
+        if (conf.reverse) buffer.getChannelData(0).reverse();
+        item.buffers[slot] = buffer;
+      }
+      const source = context.createBufferSource();
+      source.buffer = item.buffers[slot];
+      source.playbackRate.value = 2 ** (conf.pitch / 12);
+      const gain = context.createGain();
+      gain.gain.value = conf.level * (t === 3 ? 0.004 : 0.003);
+      source.connect(gain);
+      gain.connect(buses[t].input);
+      if (preview) {
+        samplePreview?.stop();
+        samplePreview = source;
+      }
+      active.add(source);
+      source.onended = () => {
+        active.delete(source);
+        if (samplePreview === source) samplePreview = null;
+      };
+      source.start(at);
+    }
+    function hitEvents(t, b) {
+      const list = [];
+      song.hits[t - 4].slice(8 * b, 8 * b + 8).forEach((id, step) => {
+        if (!id) return;
+        const seconds = (bank.get(id)?.data.length || 8000) / sampleRate;
+        const speed = 2 ** (song.playback[t - 4].pitch / 12);
+        list.push({
+          sample: id,
+          step,
+          duration: Math.max(0.5, (seconds * song.bpm) / 30 / speed),
+        });
+      });
+      return list;
+    }
+    function paintPeaks(parent, item, reverse = false) {
+      if (!item) {
+        parent.textContent = "缺失";
+        return;
+      }
+      const canvas = el("canvas", parent);
+      canvas.width = 256;
+      canvas.height = 64;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = colors[item.kind];
+      item.peaks.forEach((v, i) => {
+        const h = Math.max(1, Math.round(31 * v));
+        ctx.fillRect((reverse ? 63 - i : i) * 4, 32 - h, 3, h * 2);
+      });
+    }
+    function sampleSetting(row, key, label, min, max, unit) {
+      const config = song.playback[track - 4];
+      const field = el("label", row, "", label);
+      const value = el("output", field, "", config[key] + unit);
+      const input = el("input", field);
+      Object.assign(input, { type: "range", min, max, value: config[key] });
+      let editing = false;
+      input.oninput = () => {
+        if (!editing) snapshot();
+        editing = true;
+        config[key] = +input.value;
+        value.textContent = config[key] + unit;
+      };
+      input.onchange = () => {
+        editing = false;
+        drawBoard();
+      };
+    }
+    function audition() {
+      initAudio();
+      if (!audible(track)) {
+        $("msg").textContent = "当前轨道静音，开启独奏后试听";
+        return;
+      }
+      playSample(track, selected[track - 4], context.currentTime + 0.01, true);
+    }
+    const importsKey = "tonesteps-imports-v1";
+    let imports = [];
+    try {
+      imports = JSON.parse(localStorage.getItem(importsKey) || "[]");
+      imports.forEach((item) => unpack(item, "导入"));
+    } catch {
+      imports = [];
+    }
+    async function importSample(file, t) {
+      if (!file) return;
+      try {
+        if (file.size > 12 * 1024 * 1024)
+          throw Error("请选择小于 12 MB 的音频");
+        initAudio();
+        const decoded = await context.decodeAudioData(await file.arrayBuffer());
+        if (decoded.duration > 8 || decoded.duration < 0.02)
+          throw Error("请选择 0.02 到 8 秒的短音频");
+        const render = new OfflineAudioContext(
+          1,
+          Math.ceil(decoded.duration * sampleRate),
+          sampleRate,
+        );
+        const source = render.createBufferSource();
+        source.buffer = decoded;
+        source.connect(render.destination);
+        source.start();
+        const mono = (await render.startRendering()).getChannelData(0);
+        const pcm = Int16Array.from(mono, (x) =>
+          Math.round(32767 * Math.max(-1, Math.min(1, x))),
+        );
+        let bytes = "";
+        for (const byte of new Uint8Array(pcm.buffer))
+          bytes += String.fromCharCode(byte);
+        const item = {
+          id: "user-" + crypto.randomUUID(),
+          name: file.name.replace(/\.[^.]+$/, "").slice(0, 28),
+          kind: t,
+          pcm: btoa(bytes),
         };
-        input.onchange = () => (editing = false);
+        const updated = [...imports, item];
+        localStorage.setItem(importsKey, JSON.stringify(updated));
+        imports = updated;
+        unpack(item, "导入");
+        selected[t - 4] = item.id;
+        draw();
+        $("msg").textContent = "已加入本机素材库，点节拍格写入";
+      } catch (error) {
+        $("msg").textContent =
+          error.name === "QuotaExceededError"
+            ? "本机存储空间不足，请选更短的声音"
+            : error.name === "Error"
+              ? error.message
+              : "无法解码此文件，请尝试 WAV 或 MP3";
+      }
+    }
+    function drawSamples() {
+      const index = track - 4;
+      const config = song.playback[index];
+      const item = bank.get(selected[index]);
+      const toolbar = el("div", panel, "row");
+      const switches = el("div", toolbar, "tools");
+      for (const kind of [4, 5])
+        button(
+          switches,
+          kind === 4 ? "Samples · 采样" : "FX · 转场",
+          () => {
+            if (solo === track) solo = kind;
+            track = kind;
+            draw();
+          },
+          kind === track ? "active" : "",
+        );
+      const actions = el("div", toolbar, "tools");
+      button(actions, solo === track ? "结束独奏" : "独奏", () => {
+        solo = solo === track ? -1 : track;
+        draw();
+      });
+      button(actions, "调音色", () => {
+        tab = 3;
+        draw();
+      });
+      const file = el("input", actions);
+      file.type = "file";
+      file.accept = "audio/*";
+      file.hidden = true;
+      file.onchange = () => importSample(file.files[0], track);
+      button(actions, "＋ 导入声音", () => file.click());
+      const local = bank.has("local-kick");
+      button(
+        actions,
+        local ? "套用轻柔组合" : "套用轻拍组合",
+        () =>
+          change(() => {
+            song.kit = local;
+            song.patterns[3] = 0;
+            for (const t of [3, 4, 5]) {
+              song.tones[t] = structuredClone(defaults.tones[t]);
+              song.tones[t].cutoff = [5800, 4800, 5200][t - 3];
+            }
+            song.playback = structuredClone(defaults.playback);
+            for (let b = 0; b < 4; b++) delete song.overrides["3-" + b];
+            song.hits[0].fill(null);
+            song.hits[1].fill(null);
+            for (let i = 0; i < 32; i += 4) {
+              song.hits[0][i + 1] = local ? "local-shake" : "tick";
+              song.hits[0][i + 3] = local
+                ? i % 8
+                  ? "local-wood"
+                  : "local-clap"
+                : i % 8
+                  ? "tap"
+                  : "snap";
+            }
+            song.hits[1][0] = local ? "local-bubble" : "air";
+            song.hits[1][14] = local ? "local-sweep" : "air";
+            song.hits[1][local ? 24 : 28] = local ? "local-wind" : "rise";
+            selected[0] = song.hits[0][1];
+            selected[1] = song.hits[1][14];
+          }, "已更新鼓组、采样和 FX 四小节，可撤销"),
+        "primary",
+      );
+      const rack = el("div", panel, "rack sampler");
+      const title = el("div", rack, "row");
+      el(
+        "strong",
+        title,
+        "",
+        item.name + " · " + (item.data.length / sampleRate).toFixed(2) + " s",
+      );
+      button(title, "▶ 试听", audition, "audition");
+      paintPeaks(rack, item, config.reverse);
+      const configRow = el("div", rack, "sampleParams");
+      sampleSetting(configRow, "level", "音量", 0, 100, "%");
+      sampleSetting(configRow, "pitch", "变调", -12, 12, " st");
+      button(
+        configRow,
+        "倒放",
+        () => change(() => (config.reverse = !config.reverse)),
+        config.reverse ? "active" : "",
+      );
+      const row = el("div", rack, "row");
+      el("strong", row, "", "第 " + (bar + 1) + " 小节 · 每格半拍");
+      const tools = el("div", row, "tools");
+      button(tools, "清空本节", () =>
+        change(() => song.hits[index].fill(null, bar * 8, bar * 8 + 8)),
+      );
+      button(tools, "套用四小节示例", () =>
+        change(() => {
+          const beats = track === 4 ? [3, 7, 11, 15, 19, 23, 27, 31] : [28];
+          song.hits[index] = Array.from({ length: 32 }, (_, s) =>
+            beats.includes(s) ? item.id : null,
+          );
+        }, "已替换当前轨四小节，可撤销"),
+      );
+      const steps = el("div", rack, "sampleSteps");
+      song.hits[index].slice(bar * 8, bar * 8 + 8).forEach((hit, i) => {
+        const pad = button(
+          steps,
+          i % 2 ? "+" : String(i / 2 + 1),
+          () => {
+            change(
+              () =>
+                (song.hits[index][bar * 8 + i] =
+                  hit === item.id ? null : item.id),
+            );
+            if (!playing && hit !== item.id) audition();
+          },
+          hit === item.id ? "active" : "",
+        );
+        if (hit) paintPeaks(pad, bank.get(hit), config.reverse);
+        pad.title = bank.get(hit)?.name || "点按写入";
+      });
+      el(
+        "small",
+        rack,
+        "",
+        "点素材试听，点格子放置或替换，再点同一素材清除。变调与倒放作用于整轨。",
+      );
+      for (const origin of ["本地", "内置", "导入"]) {
+        const items = Array.from(bank.values()).filter(
+          (entry) => entry.kind === track && entry.source === origin,
+        );
+        if (!items.length) continue;
+        const row = el("div", panel, "tools sampleList");
+        el("small", row, "", origin);
+        for (const entry of items) {
+          const card = button(
+            row,
+            entry.name,
+            () => {
+              selected[index] = entry.id;
+              draw();
+              audition();
+            },
+            item === entry ? "active" : "",
+          );
+          paintPeaks(card, entry);
+        }
       }
       el(
         "p",
         panel,
         "note",
-        track === 3
-          ? "调低截止频率，听高频鼓点如何变暗。"
-          : "循环试听时拉长起音，让音头变柔。再降低低通截止频率，听高频如何逐渐消失。",
+        track === 4
+          ? "Samples 是可以放进节拍格的短录音。试试把沙锤放在反拍，给鼓组增加律动。"
+          : "这里的 FX 是转场音效。把上升扫频放在第 4 小节第 3 拍，听它如何引回开头。音色页的 FX 则会处理整条轨道。",
       );
     }
+    if (location.protocol === "file:") {
+      const localPack = el("script", document.head);
+      localPack.onload = () => {
+        for (const item of window.toneStepsPack || []) unpack(item, "本地");
+        if (tab === 4 || track === 3) draw();
+        else drawBoard();
+      };
+      localPack.src = "./local-pack.js";
+    }
+
     function copyData() {
+      if (tab === 0)
+        return {
+          track: "harmony",
+          degree: song.degrees[bar],
+          seven: song.seven[bar],
+        };
       return {
         track,
         data: structuredClone(
-          track === 0 ? song.lead[bar] : events(track, bar),
+          track === 0
+            ? song.lead[bar]
+            : track >= 4
+              ? song.hits[track - 4].slice(bar * 8, bar * 8 + 8)
+              : events(track, bar),
         ),
       };
     }
     function pasteAt(b, clip) {
-      if (!clip.track) song.lead[b] = structuredClone(clip.data);
+      if (clip.track === "harmony") {
+        song.degrees[b] = clip.degree;
+        song.seven[b] = clip.seven;
+      } else if (!clip.track) song.lead[b] = structuredClone(clip.data);
+      else if (clip.track >= 4)
+        song.hits[clip.track - 4].splice(b * 8, 8, ...clip.data);
       else song.overrides[clip.track + "-" + b] = structuredClone(clip.data);
     }
     $("copy").onclick = () => {
       clipboard = copyData();
       draw();
-      $("msg").textContent = "已复制，选同轨另一小节粘贴";
+      $("msg").textContent =
+        tab === 0 ? "已复制和弦，选另一小节粘贴" : "已复制，选同轨另一小节粘贴";
     };
     $("paste").onclick = () =>
       change(() => pasteAt(bar, clipboard), "已独立粘贴，可撤销");
@@ -1199,10 +2468,25 @@
         bar++;
       }, "已重复到下一小节");
     $("undo").onclick = () => {
+      future.push(song);
+      $("redo").disabled = false;
       song = historyList.pop();
       $("undo").disabled = !historyList.length;
       draw();
       $("msg").textContent = "已撤销";
+    };
+    $("redo").onclick = () => {
+      historyList.push(song);
+      song = future.pop();
+      $("undo").disabled = false;
+      $("redo").disabled = !future.length;
+      draw();
+      $("msg").textContent = "已重做";
+    };
+    $("cycle").onclick = () => {
+      looping = !looping;
+      if (playing) step = bar * 8;
+      draw();
     };
     $("save").onclick = () => {
       try {
