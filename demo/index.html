@@ -773,6 +773,660 @@
         margin-left: auto;
       }
     }
+
+    :root {
+      color-scheme: dark;
+      --ink: #e7eaf3;
+      --paper: #10121a;
+      --line: #303444;
+      --lime: #67efd1;
+      --label: 210px;
+      --face: #1b1e2b;
+      --soft: #a3abc1;
+    }
+    main {
+      max-width: 1440px;
+      padding-inline: clamp(12px, 3vw, 48px);
+    }
+    body {
+      background: var(--paper);
+      font-size: 14px;
+    }
+    header {
+      height: 64px;
+    }
+    .brand {
+      font-size: 22px;
+    }
+    .brand i {
+      background: var(--lime);
+      height: 32px;
+      border-radius: 9px;
+    }
+    .brand b {
+      background: #13202c;
+      width: 3px;
+    }
+    .brand small {
+      border-left: 1px solid var(--line);
+      padding-left: 12px;
+    }
+    button,
+    select,
+    .tempo {
+      background: var(--face);
+      border-color: var(--line);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      transition:
+        background-color 0.12s,
+        border-color 0.12s;
+    }
+    button:hover:not(:disabled),
+    select:hover {
+      border-color: #62718f;
+      background-color: #292f42;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    #board button:focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: -2px;
+    }
+    button:disabled {
+      opacity: 0.42;
+    }
+    small,
+    .muted,
+    #board .muted,
+    .tabs button,
+    .chords small,
+    #where {
+      color: var(--soft);
+    }
+    button.primary,
+    button.active,
+    .edits button.active,
+    .active small,
+    button.primary:hover:not(:disabled),
+    button.active:hover:not(:disabled) {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #10201f;
+    }
+    input {
+      accent-color: var(--lime);
+    }
+    .transport {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--paper);
+      margin: 0;
+      padding: 14px 0;
+      box-shadow: 0 5px 10px #10121a55;
+    }
+    .transport .tools {
+      gap: 7px;
+    }
+    .tempo input {
+      background: transparent;
+      width: 48px;
+    }
+    #play {
+      height: 44px;
+      width: 44px;
+      border: none;
+      color: #0e2226;
+      font-size: 17px;
+    }
+    #play.running {
+      box-shadow: 0 0 0 4px #67efd12b;
+    }
+    #home {
+      font: 11px monospace;
+      padding: 10px 7px;
+    }
+    h1 {
+      font-size: 19px;
+      line-height: 1.35;
+    }
+    .counter,
+    #swingValue,
+    #msg {
+      color: var(--lime);
+    }
+    .rail {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--face);
+      border-radius: 13px 13px 0 0;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+    }
+    .rail strong {
+      margin-right: 4px;
+      letter-spacing: 2px;
+    }
+    .rail button,
+    .edits button {
+      padding: 5px 9px;
+      font-size: 12px;
+      color: #c8cfe1;
+    }
+    .rail button[aria-pressed="true"] {
+      color: var(--lime);
+      background: #193435;
+      border-color: #2c5557;
+    }
+    .view {
+      margin-left: auto;
+      gap: 6px;
+    }
+    #position {
+      font: 600 13px monospace;
+      white-space: pre;
+      min-width: 116px;
+      text-align: center;
+    }
+    #prev,
+    #next {
+      font-size: 22px;
+      line-height: 18px;
+      width: 32px;
+    }
+    #board {
+      background: #151823;
+      border: 1px solid var(--line);
+      border-top: 0;
+      border-radius: 0;
+      padding: 4px 13px 13px;
+      box-shadow: none;
+      scrollbar-color: #48506a #151823;
+      scrollbar-width: thin;
+    }
+    #board .lane {
+      min-width: calc(var(--label) + var(--bars) * 74px);
+      margin-top: 4px;
+      gap: 4px;
+    }
+    #board.wide .lane {
+      min-width: calc(var(--label) + var(--bars) * 180px);
+    }
+    #board .lane > :first-child {
+      background: #151823;
+      box-shadow: -15px 0 #151823;
+    }
+    #board .lane .label {
+      gap: 6px;
+      padding-right: 6px;
+    }
+    .label i {
+      display: grid;
+      place-items: center;
+      background: color-mix(in srgb, var(--tone) 12%, #151823);
+      color: var(--tone);
+      border-radius: 8px;
+      width: 31px;
+      height: 31px;
+      flex: none;
+    }
+    .label svg {
+      width: 19px;
+    }
+    #board .track {
+      font-size: 13px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    #board .track small {
+      max-width: 100%;
+      color: #a3abc1;
+      letter-spacing: 0;
+    }
+    #board .chosen .track {
+      color: var(--tone);
+    }
+    #board .label .mute,
+    #board .solo {
+      flex: none;
+      font: 600 12px monospace;
+      width: 26px;
+      height: 28px;
+      background: #242938;
+      border: 1px solid #373c4e;
+      border-radius: 6px;
+      margin: 0;
+      color: #aeb6cb;
+    }
+    #board .label .mute[aria-pressed="true"] {
+      background: #ff958e;
+      color: #2c1421;
+    }
+    #board .solo[aria-pressed="true"] {
+      background: #f8cc78;
+      color: #31271e;
+    }
+    #board .bar {
+      color: #b0b8d0;
+      font: 12px monospace;
+      height: 23px;
+    }
+    #board .bar.current {
+      color: var(--lime);
+      background: #203338;
+    }
+    #board .bar.live {
+      background: #ffe19a;
+      color: #172129;
+    }
+    #board .chord {
+      background: #262a39;
+      height: 31px;
+      font-size: 13px;
+    }
+    #board .selected {
+      background: var(--lime);
+      color: #101c25;
+    }
+    #board .clip {
+      height: 46px;
+      background:
+        repeating-linear-gradient(90deg, #ffffff0c 0 1px, transparent 1px 25%),
+        color-mix(in srgb, var(--tone) 14%, #151823);
+      border-radius: 5px;
+    }
+    #board .clip:hover,
+    #board .clip.focus {
+      box-shadow: inset 0 0 0 1.5px var(--tone);
+    }
+    #board .head:after {
+      background: #ffe19a;
+      box-shadow: 0 0 8px #ffe19a;
+    }
+    .clip i {
+      min-width: 2px;
+    }
+    .edits {
+      background: var(--face);
+      border: 1px solid var(--line);
+      border-radius: 0 0 13px 13px;
+      margin: 0;
+      padding: 10px 14px;
+      min-height: 0;
+    }
+    .edits .tools {
+      gap: 6px;
+    }
+    .edits label {
+      margin-left: 10px;
+      font-size: 12px;
+    }
+    #swing {
+      width: 92px;
+    }
+    #msg:empty {
+      display: none;
+    }
+    .tabs {
+      margin: 14px 0 0;
+      border-bottom: 1px solid var(--line);
+      gap: 26px;
+    }
+    .tabs button,
+    .tabs button:hover:not(:disabled) {
+      border-radius: 0;
+      background: transparent;
+      color: var(--soft);
+      padding: 10px 0;
+      font-size: 14px;
+    }
+    .tabs .active,
+    .tabs .active:hover:not(:disabled) {
+      color: var(--lime);
+      border-bottom: 2px solid var(--lime);
+    }
+    #panel {
+      padding: 14px 0;
+    }
+    #panel h2 {
+      font-size: 16px;
+    }
+    .note {
+      background: #1c2232;
+      border-left: 3px solid var(--lime);
+      color: #d4dbed;
+    }
+    .chords button {
+      font-size: 18px;
+    }
+    .grid {
+      background: #171a26;
+      padding: 9px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .grid span,
+    .grid > span {
+      background: #171a26;
+      color: #c4c9df;
+      line-height: 29px;
+    }
+    .grid small {
+      text-align: center;
+    }
+    .grid button {
+      background: #272c3d;
+      height: 30px;
+    }
+    .grid .beat {
+      box-shadow: inset 2px 0 #596079;
+    }
+    .grid .on,
+    .grid .on:hover:not(:disabled) {
+      background: #c4a0ff;
+      opacity: calc(0.55 + var(--strength) * 0.45);
+    }
+    .grid .held {
+      background: #775fa2;
+    }
+    .rack {
+      background: #191d2a;
+      border: 1px solid var(--line);
+    }
+    .rack .unit {
+      background: #111521;
+      border-color: #32394d;
+    }
+    .soundPicker option {
+      color: var(--ink);
+      background: var(--face);
+    }
+    .studio .rail {
+      display: none;
+    }
+    @media (max-width: 900px) {
+      :root {
+        --label: 168px;
+      }
+      .label i {
+        display: none;
+      }
+      .transport {
+        padding: 8px 0;
+      }
+      .transport .tools:last-child {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        width: 100%;
+        scrollbar-width: thin;
+      }
+      .transport .tools:last-child > * {
+        flex: none;
+      }
+    }
+    @media (max-width: 720px) {
+      :root {
+        --label: 124px;
+      }
+      header {
+        height: auto;
+        min-height: 52px;
+        gap: 6px;
+      }
+      header button,
+      .transport button,
+      .transport select,
+      .tempo {
+        font-size: 12px;
+        padding: 7px;
+      }
+      .brand {
+        font-size: 16px;
+        gap: 5px;
+      }
+      .brand i {
+        height: 26px;
+        padding: 5px;
+      }
+      .rail {
+        padding: 7px;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .rail .view {
+        gap: 4px;
+      }
+      .rail button {
+        padding: 5px 6px;
+      }
+      .rail strong {
+        display: none;
+      }
+      #position {
+        min-width: 93px;
+        font-size: 11px;
+      }
+      #board {
+        padding: 2px 6px 8px;
+      }
+      #board .lane {
+        gap: 3px;
+        margin-top: 3px;
+      }
+      #board .lane .label {
+        gap: 3px;
+        padding-right: 2px;
+      }
+      #board .track {
+        font-size: 12px;
+      }
+      #board .clip {
+        height: 38px;
+      }
+      #board .label .mute,
+      #board .solo {
+        width: 29px;
+        height: 32px;
+      }
+      .edits {
+        padding: 7px;
+      }
+      .edits .tools {
+        gap: 4px;
+      }
+      .edits label {
+        margin: 0;
+      }
+      #where {
+        font-size: 12px;
+      }
+      .tabs {
+        justify-content: space-between;
+        gap: 6px;
+        overflow: auto;
+      }
+      .tabs button {
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      #panel .row {
+        gap: 6px;
+      }
+      .chords button {
+        font-size: 15px;
+        padding: 6px 1px;
+      }
+      .grid button {
+        height: 34px;
+      }
+    }
+
+    #settings,
+    .compact .view,
+    .studio .edits:not(:has(#msg:not(:empty))) {
+      display: none;
+    }
+    #board .bar {
+      text-align: center;
+      padding: 0;
+    }
+    #board .bar.current {
+      box-shadow: inset 0 -2px var(--lime);
+    }
+    #board .clip.head {
+      background-color: color-mix(in srgb, var(--tone) 27%, #151823);
+    }
+    #board button:hover:not(:disabled) {
+      filter: brightness(1.28);
+    }
+    .phraseTools {
+      margin-top: 10px;
+    }
+    .grid button[aria-pressed="true"] {
+      border-bottom: 3px solid #eee0ff;
+    }
+    .grid .held {
+      border-block: 6px solid #171a26;
+    }
+    #panel .chords .active small {
+      color: #142b2a;
+    }
+    #projectTools .tempo {
+      white-space: nowrap;
+    }
+    @media (max-width: 900px) {
+      #settings {
+        display: block;
+        font: 600 12px monospace;
+        color: var(--lime);
+        padding: 9px 6px;
+      }
+      #projectTools {
+        display: none;
+      }
+      #projectTools.open {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        overflow: visible;
+        background: var(--face);
+        padding: 10px;
+        border-radius: 10px;
+      }
+      #projectTools > * {
+        min-width: 0;
+        background: var(--paper);
+      }
+      #projectTools select,
+      #projectTools button,
+      #projectTools label {
+        min-height: 38px;
+      }
+      .transport {
+        gap: 6px;
+      }
+      .transport > .tools:first-child {
+        gap: 5px;
+      }
+      .transport small {
+        font-size: 11px;
+      }
+      .transport .counter {
+        font-size: 12px;
+      }
+      #home {
+        padding: 8px 4px;
+      }
+      .rail {
+        justify-content: space-between;
+      }
+      .rail .view {
+        margin-left: 0;
+      }
+      .rail button {
+        min-height: 32px;
+      }
+      .compact .rail {
+        justify-content: flex-start;
+      }
+      .compact #prev {
+        margin-left: auto;
+      }
+    }
+    @media (max-width: 480px) {
+      #panel .phraseTools {
+        display: flex;
+        gap: 5px;
+      }
+      .phraseTools select {
+        flex: 1 0 26%;
+        min-width: 66px;
+        padding: 6px 4px;
+      }
+      .phraseTools button {
+        width: 31%;
+        flex-grow: 1;
+        padding: 6px;
+      }
+      .rail .view {
+        width: 100%;
+      }
+      .rail .view button {
+        flex: 1;
+      }
+      .rail .view button,
+      .edits button {
+        font-size: 12px;
+      }
+      .rail strong {
+        display: inline;
+        font-size: 12px;
+      }
+      #position {
+        flex: 1;
+      }
+      .brand i {
+        display: none;
+      }
+      #settings {
+        font-size: 11px;
+      }
+    }
+    @media (max-width: 360px) {
+      #home {
+        display: none;
+      }
+      .rail strong {
+        display: none;
+      }
+      #settings {
+        font-size: 11px;
+      }
+      header button {
+        padding: 6px 4px;
+      }
+    }
+    #board .lane > .muted {
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+    }
+    .routes select {
+      max-width: 100%;
+      min-width: 0;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 600px) {
+      .routes select {
+        width: 100%;
+      }
+      .routes button {
+        flex: 1;
+      }
+    }
   </style>
   <main>
     <header>
@@ -793,7 +1447,10 @@
     </header>
     <div class="row transport">
       <div class="tools">
-        <button id="play" aria-label="播放">▶</button>
+        <button id="home" title="返回开头" aria-label="返回开头">Ⅰ◀</button>
+        <button id="play" aria-label="播放" title="播放或停止（空格）">
+          ▶
+        </button>
         <div>
           <h1 id="title">夜航</h1>
           <small
@@ -801,7 +1458,12 @@
           >
         </div>
       </div>
-      <div class="tools">
+      <button
+        id="settings"
+        aria-expanded="false"
+        aria-controls="projectTools"
+      ></button>
+      <div class="tools" id="projectTools">
         <button id="ferry">载入夜航</button><button id="blank">空白工程</button>
         <select id="mode" aria-label="创作模式">
           <option>引导创作</option>
@@ -824,7 +1486,18 @@
         </select>
       </div>
     </div>
-    <div id="board"></div>
+    <div class="rail">
+      <strong>编曲</strong>
+      <button id="fold" aria-expanded="true">收起分轨</button>
+      <button id="prev" aria-label="上一小节">‹</button>
+      <output id="position"></output>
+      <button id="next" aria-label="下一小节">›</button>
+      <div class="tools view">
+        <button id="follow" aria-pressed="true">跟随播放</button>
+        <button id="zoom" aria-pressed="false">放大时间线</button>
+      </div>
+    </div>
+    <div id="board" aria-label="分轨时间线"></div>
     <div class="row edits">
       <div class="tools">
         <span id="where"></span><button id="copy">复制</button
@@ -1652,7 +2325,9 @@
       }
       $("play").textContent = "▶";
       $("play").setAttribute("aria-label", "播放");
-      $("counter").textContent = "01 · 1";
+      $("counter").textContent = "0" + (bar + 1) + " · 1";
+      $("play").classList.remove("running");
+      document.querySelector(".bar.live")?.classList.remove("live");
       document
         .querySelectorAll(".head")
         .forEach((el) => el.classList.remove("head"));
@@ -1689,6 +2364,11 @@
         setTimeout(
           () => {
             if (id !== run) return;
+            if (cursor !== b) {
+              document.querySelector(".bar.live")?.classList.remove("live");
+              document.querySelectorAll(".bar")[b]?.classList.add("live");
+              if (follow) revealBar(b);
+            }
             cursor = b;
             document
               .querySelectorAll(".clip")
@@ -1710,9 +2390,12 @@
       initAudio();
       stop();
       playing = true;
+      $("play").classList.add("running");
       $("play").textContent = "■";
+      $("projectTools").classList.remove("open");
+      $("settings").setAttribute("aria-expanded", false);
       $("play").setAttribute("aria-label", "停止");
-      step = looping ? bar * 8 : 0;
+      step = bar * 8;
       nextTime = context.currentTime + 0.035;
       tick();
       clock = setInterval(tick, 25);
@@ -1759,6 +2442,70 @@
       else if (tab !== 3 && !(tab === 2 && t === 0)) tab = 1;
       draw();
     }
+    let follow = true;
+    function revealBar(b) {
+      const board = $("board"),
+        cell = board.querySelectorAll(".bar")[b];
+      if (!cell || board.hidden) return;
+      const bounds = cell.getBoundingClientRect();
+      const left = board.querySelector(".muted").getBoundingClientRect().right;
+      const right = board.getBoundingClientRect().right - 8;
+      if (bounds.left < left || bounds.right > right)
+        board.scrollLeft += bounds.left - left - 5;
+    }
+    function seek(b) {
+      const resume = playing;
+      if (resume) stop();
+      bar = (b + song.lead.length) % song.lead.length;
+      draw();
+      revealBar(bar);
+      if (resume) $("play").click();
+    }
+    $("settings").onclick = () => {
+      const open = $("projectTools").classList.toggle("open");
+      $("settings").setAttribute("aria-expanded", open);
+    };
+    $("home").onclick = () => seek(0);
+    $("next").onclick = () => seek(bar + 1);
+    $("prev").onclick = () => seek(bar - 1);
+    $("follow").onclick = () => {
+      follow = !follow;
+      $("follow").setAttribute("aria-pressed", follow);
+      if (follow) revealBar(playing && cursor >= 0 ? cursor : bar);
+    };
+    $("zoom").onclick = () => {
+      $("zoom").setAttribute(
+        "aria-pressed",
+        $("board").classList.toggle("wide"),
+      );
+      revealBar(bar);
+    };
+    $("fold").onclick = () => {
+      const hide = ($("board").hidden = !$("board").hidden);
+      document.body.classList.toggle("compact", hide);
+      $("fold").textContent = hide ? "展开分轨" : "收起分轨";
+      $("fold").setAttribute("aria-expanded", !hide);
+      if (!hide) revealBar(bar);
+    };
+    document.addEventListener("keydown", (e) => {
+      if (
+        e.target.closest("input,select,textarea,[contenteditable]") ||
+        e.altKey
+      )
+        return;
+      let action;
+      if (e.ctrlKey || e.metaKey) {
+        if (e.key.toLowerCase() === "z") action = e.shiftKey ? "redo" : "undo";
+      } else if (e.code === "Space" && !e.target.closest("button"))
+        action = "play";
+      else if (e.key === "ArrowLeft") action = "prev";
+      else if (e.key === "ArrowRight") action = "next";
+      if (action) {
+        e.preventDefault();
+        if (!e.repeat || action === "prev" || action === "next")
+          $(action).click();
+      }
+    });
     function drawBoard() {
       const board = $("board");
       const scroll = board.scrollLeft;
@@ -1771,11 +2518,16 @@
           top,
           "0" + (b + 1),
           () => {
-            bar = b;
-            draw();
+            seek(b);
           },
           "bar" + (bar === b ? " current" : ""),
         );
+      for (const [i, cell] of Array.from(
+        top.querySelectorAll(".bar"),
+      ).entries()) {
+        cell.title = "从第 " + (i + 1) + " 小节播放";
+        cell.setAttribute("aria-current", i === bar ? "step" : "false");
+      }
       const line = el("div", board, "lane");
       el("div", line, "muted", "和声");
       for (let b = 0; b < song.lead.length; b++)
@@ -1793,7 +2545,20 @@
         const lane = el("div", board, "lane" + (audible(t) ? "" : " dim"));
         lane.style.setProperty("--tone", colors[t]);
         const label = el("div", lane, "label");
-        el("i", label);
+        const glyph = el("i", label);
+        const paths = [
+          "M4 16a3 2 0 1 0 6 0a3 2 0 1 0-6 0M10 16V6l10-2v10M14 14a3 2 0 1 0 6 0a3 2 0 1 0-6 0",
+          "M3 5h18v14H3zM9 5v14M15 5v14M7 5v7h2M13 5v7h2",
+          "M2 12h3l3-8 5 16 3-8h6",
+          "M3 10l9 3 9-3v8l-9 3-9-3zM12 13v8M5 3l8 6M19 3l-4 4",
+          "M3 10v4M7 6v12M11 3v18M15 8v8M19 5v14M22 11v2",
+          "M11 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM19 2v5M16.5 4.5h5",
+          "M10 9Q7 8 7 12Q1 13 4 18Q9 23 12 17Q17 17 15 13L22 5L19 2Z M9 15L20 4",
+        ];
+        glyph.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+          paths[t] +
+          '"/></svg>';
         const title = button(
           label,
           name,
@@ -1812,26 +2577,39 @@
             : (instrument(t)?.name ?? presets[t][song.patterns[t]]),
         );
         subtitle.title = subtitle.textContent;
-        button(
+        const mute = button(
           label,
-          solo === t ? "S" : song.mute[t] ? "×" : "M",
+          "M",
           () => {
-            if (solo === t) {
-              solo = -1;
-              draw();
-              return;
-            }
-            solo = -1;
+            if (solo === t) solo = -1;
             change(() => (song.mute[t] = !song.mute[t]));
           },
           "mute",
-        ).title = "静音 / 恢复";
+        );
+        const isolate = button(
+          label,
+          "S",
+          () => {
+            solo = solo === t ? -1 : t;
+            draw();
+          },
+          "solo",
+        );
+        for (const [control, action, pressed] of [
+          [mute, "静音", song.mute[t]],
+          [isolate, "独奏", solo === t],
+        ]) {
+          control.title = action + " · " + name;
+          control.setAttribute("aria-label", control.title);
+          control.setAttribute("aria-pressed", pressed);
+        }
+        lane.classList.toggle("chosen", t === track && tab !== 0);
         for (let b = 0; b < song.lead.length; b++) {
           const clip = button(
             lane,
             "",
             () => showTrack(t, b),
-            "clip" + (track === t && bar === b ? " focus" : ""),
+            "clip" + (tab !== 0 && track === t && bar === b ? " focus" : ""),
           );
           clip.dataset.b = b;
           if (playing && cursor === b) clip.classList.add("head");
@@ -1862,6 +2640,11 @@
         }
       });
       board.scrollLeft = scroll;
+      if (playing)
+        board.querySelectorAll(".bar")[cursor]?.classList.add("live");
+      else $("counter").textContent = "0" + (bar + 1) + " · 1";
+      $("position").textContent =
+        "0" + (bar + 1) + " / 0" + song.lead.length + "  " + harmony(bar).name;
     }
     function fitBars(values) {
       return song.lead.map((_, i) =>
@@ -1881,6 +2664,7 @@
       drawBoard();
       $("where").textContent =
         (tab === 0 ? "和声" : names[track]) + " · 第 " + (bar + 1) + " 小节";
+      $("cycle").setAttribute("aria-pressed", looping);
       $("cycle").classList.toggle("active", looping);
       $("cycle").textContent = looping ? "本节循环中" : "循环本节";
       document.querySelector(".transport small").firstChild.textContent =
@@ -1894,6 +2678,13 @@
       $("scale").selectedIndex = song.scale;
       $("key").selectedIndex = song.key;
       $("bpm").value = song.bpm;
+      $("settings").textContent =
+        song.bpm +
+        " · " +
+        keys[song.key] +
+        " " +
+        $("scale").options[song.scale].text.split(" · ")[0] +
+        " ▾";
       $("swing").value = song.swing;
       $("swingValue").textContent = song.swing + "%";
       $("tabs").replaceChildren();
@@ -1923,6 +2714,7 @@
       "主功能替代 · 与一级共享音符。接在五级后可以延长乐句，再去二级或四级。",
       "属功能 · 低音离主音只差半音，试试让它上行回到一级。",
     ];
+    let selectedProgression = progressions[0];
     function drawChords() {
       const row = el("div", panel, "row");
       el("h2", row, "", "第 " + (bar + 1) + " 小节");
@@ -1956,14 +2748,29 @@
           c.notes[1] - c.notes[0] === 3 ? roman[d].toLowerCase() : roman[d];
         el("small", card, "", degreeLabel + " · " + c.quality);
       }
-      const presetsRow = el("div", panel, "tools");
-      el("small", presetsRow, "", "套用进行");
-      progressions.forEach((seq) =>
-        button(presetsRow, seq, () =>
-          change(() => {
-            song.degrees = fitBars(Array.from(seq, (n) => Number(n) - 1));
-          }, "已按当前调式填入全段"),
-        ),
+      const presetsRow = el("div", panel, "tools routes");
+      el("small", presetsRow, "", "和弦进行");
+      const picker = el("select", presetsRow);
+      picker.setAttribute("aria-label", "和弦进行");
+      const sequenceChords = (seq) =>
+        Array.from(seq, (n, i) =>
+          chord(+n - 1, song.seven[i], song.extensions[i]),
+        );
+      for (const seq of progressions) {
+        const label = sequenceChords(seq)
+          .map((c) => c.name)
+          .join(" → ");
+        el("option", picker, "", seq + "　" + label).value = seq;
+      }
+      picker.value = selectedProgression;
+      picker.onchange = () => (selectedProgression = picker.value);
+      button(presetsRow, "试听前四节", () =>
+        preview(sequenceChords(picker.value)),
+      );
+      button(presetsRow, "套用全段", () =>
+        change(() => {
+          song.degrees = fitBars(Array.from(picker.value, (n) => +n - 1));
+        }, "已更新全段级数，保留各小节和弦类型，可撤销"),
       );
       const box = el("div", panel, "note");
       const current = harmony(bar);
@@ -2171,7 +2978,7 @@
         (cells.length === 16 ? "每格十六分音符" : "每格半拍") +
           "，点音头删除，浅色表示延音",
       );
-      const edit = el("div", panel, "tools");
+      const edit = el("div", panel, "tools phraseTools");
       for (const [label, choices, selected, set] of [
         [
           "时值",
@@ -2205,6 +3012,32 @@
         select.value = selected;
         select.onchange = () => set(Number(select.value));
       }
+      for (const [title, amount] of [
+        ["降一级", -1],
+        ["升一级", 1],
+        ["清空本节", 0],
+      ]) {
+        const shift = button(edit, title, () =>
+          change(() => {
+            song.lead[bar] = cells.map((n) =>
+              n === null || !amount
+                ? null
+                : {
+                    ...(typeof n === "object" ? n : {}),
+                    degree: (n.degree ?? n) + amount,
+                  },
+            );
+            song.patterns[0] = 0;
+          }, "已修改本节旋律，可撤销"),
+        );
+        shift.disabled =
+          !cells.some((n) => n !== null) ||
+          cells.some(
+            (n) =>
+              n !== null &&
+              ((n.degree ?? n) + amount < 0 || (n.degree ?? n) + amount > 11),
+          );
+      }
       const grid = el("div", panel, "grid");
       if (cells.length === 16) {
         grid.style.gridTemplateColumns = "36px repeat(16,minmax(25px,1fr))";
@@ -2228,7 +3061,7 @@
               event.step < pos &&
               event.step + event.duration > pos,
           );
-          button(
+          const cell = button(
             grid,
             "",
             () => {
@@ -2259,7 +3092,14 @@
             },
             (value === n ? "on" : held ? "held" : "") +
               (s % beat ? "" : " beat"),
-          ).setAttribute("aria-label", spell(n) + " 第" + (s + 1) + "格");
+          );
+          cell.setAttribute(
+            "aria-label",
+            spell(n) + (Math.floor(midi / 12) - 1) + " 第" + (s + 1) + "格",
+          );
+          cell.setAttribute("aria-pressed", value === n);
+          if (value === n)
+            cell.style.setProperty("--strength", (entry.velocity ?? 96) / 127);
         });
       }
       if (song.mode) {
@@ -3278,6 +4118,9 @@
       solo = -1;
       looping = false;
       bar = track = tab = 0;
+      if ($("board").hidden) $("fold").click();
+      $("projectTools").classList.remove("open");
+      $("settings").setAttribute("aria-expanded", false);
       expanded = false;
       change(() => (song = factory()), "已切换工程，撤销可恢复原稿");
       $("board").scrollLeft = 0;
