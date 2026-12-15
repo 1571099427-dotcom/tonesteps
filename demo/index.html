@@ -1,451 +1,12 @@
 <!doctype html>
 <html lang="zh-CN">
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  />
   <title>ToneSteps · 音阶工坊</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-    :root {
-      --ink: #202522;
-      --paper: #f6f5ef;
-      --line: #dcdfd6;
-      --lime: #d0fa72;
-      --label: 155px;
-    }
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font:
-        15px/1.55 system-ui,
-        "Microsoft YaHei",
-        sans-serif;
-    }
-    main {
-      max-width: 1120px;
-      margin: auto;
-      padding: 0 28px 45px;
-    }
-    header,
-    .row,
-    .tools,
-    .brand,
-    .choice {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    header,
-    .row {
-      justify-content: space-between;
-    }
-    header {
-      height: 76px;
-      border-bottom: 1px solid var(--line);
-    }
-    .brand {
-      font-size: 24px;
-      letter-spacing: -1px;
-      font-weight: 850;
-    }
-    .brand i {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      background: var(--ink);
-      border-radius: 11px;
-      padding: 8px;
-      height: 37px;
-    }
-    .brand b {
-      background: var(--lime);
-      height: 12px;
-      width: 4px;
-      border-radius: 3px;
-    }
-    .brand b:nth-child(2) {
-      height: 23px;
-    }
-    .brand b:nth-child(3) {
-      height: 17px;
-    }
-    small,
-    .muted {
-      color: #62695e;
-      font-size: 13px;
-      letter-spacing: 0;
-      font-weight: 500;
-    }
-    button,
-    select,
-    input {
-      font: inherit;
-      color: inherit;
-      cursor: pointer;
-      accent-color: #537032;
-    }
-    button,
-    select,
-    .tempo {
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    button:hover,
-    select:hover {
-      border-color: #77806d;
-    }
-    button:active {
-      transform: translateY(1px);
-    }
-    button:disabled {
-      opacity: 0.42;
-      cursor: default;
-    }
-    .active,
-    .primary {
-      background: var(--ink);
-      color: white;
-      border-color: var(--ink);
-    }
-    .row,
-    .tools {
-      flex-wrap: wrap;
-    }
-    .transport {
-      margin: 24px 0 18px;
-    }
-    h1,
-    h2,
-    p {
-      margin: 0;
-    }
-    h1 {
-      font-size: 26px;
-      letter-spacing: -0.6px;
-    }
-    h2 {
-      font-size: 18px;
-    }
-    #play {
-      border-radius: 50%;
-      height: 56px;
-      width: 56px;
-      background: var(--lime);
-      border: 1px solid #afdc55;
-      font-size: 22px;
-      padding: 0;
-    }
-    .tempo input {
-      width: 51px;
-      border: 0;
-      background: none;
-      font-weight: 700;
-    }
-    .counter {
-      font: 600 15px monospace;
-      min-width: 48px;
-    }
-    #board {
-      background: #202522;
-      color: white;
-      border-radius: 20px;
-      padding: 16px 20px 20px;
-      box-shadow: 0 7px 14px #29372510;
-    }
-    .lane {
-      display: grid;
-      grid-template-columns: var(--label) repeat(var(--bars), minmax(0, 1fr));
-      gap: 5px;
-      margin-top: 5px;
-      align-items: stretch;
-    }
-    #board button {
-      background: transparent;
-      color: inherit;
-      border: 0;
-      font-weight: 600;
-      padding: 0;
-      border-radius: 8px;
-      position: relative;
-    }
-    #board button:hover {
-      filter: brightness(1.15);
-    }
-    #board .bar {
-      color: #b4bab2;
-      font: 12px monospace;
-      padding: 2px;
-      text-align: left;
-    }
-    #board .chord {
-      background: #393f3a;
-      padding: 8px 0;
-    }
-    #board .selected {
-      background: var(--lime);
-      color: var(--ink);
-    }
-    .label {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      text-align: left;
-    }
-    .label i {
-      width: 8px;
-      height: 26px;
-      border-radius: 5px;
-      background: var(--tone);
-    }
-    #board .track {
-      margin-right: auto;
-      text-align: left;
-    }
-    #board .track small {
-      display: block;
-      font-size: 11px;
-      color: #bbc2bb;
-    }
-    #board .mute {
-      font: 12px monospace;
-      color: #ddd;
-      border: 1px solid #596059;
-      width: 24px;
-      height: 24px;
-      margin-right: 6px;
-    }
-    #board .clip {
-      height: 66px;
-      background: #383f3b;
-      background: color-mix(in srgb, var(--tone) 18%, #232825);
-      overflow: hidden;
-    }
-    .clip i {
-      position: absolute;
-      background: var(--tone);
-      border-radius: 3px;
-      height: 8%;
-      min-height: 3px;
-    }
-    .clip.focus {
-      box-shadow: inset 0 0 0 2px var(--tone);
-    }
-    .dim .clip {
-      opacity: 0.32;
-    }
-    #board .head:after {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: var(--step);
-      width: 2px;
-      background: white;
-      box-shadow: 0 0 10px #fff;
-    }
-    #board .muted {
-      color: #bfc8be;
-      align-self: center;
-    }
-    .edits {
-      margin: 13px 0 23px;
-      gap: 6px;
-    }
-    .edits button {
-      font-size: 13px;
-      padding: 6px 12px;
-      background: transparent;
-    }
-    .tabs {
-      display: flex;
-      gap: 24px;
-      border-bottom: 1px solid #cfd4ca;
-      margin-bottom: 18px;
-    }
-    .tabs button {
-      background: none;
-      color: #6c7269;
-      padding: 9px 0 12px;
-      font-size: 16px;
-      border: 0;
-      border-radius: 0;
-    }
-    .tabs .active {
-      box-shadow: 0 2px var(--ink);
-      color: var(--ink);
-    }
-    .chords {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-      margin: 14px 0;
-    }
-    .chords button {
-      font-size: 19px;
-      padding: 10px 2px;
-    }
-    .chords small {
-      display: block;
-      font-size: 12px;
-    }
-    .active small {
-      color: #d0fa72;
-    }
-    .note {
-      background: #e8eddf;
-      border-radius: 14px;
-      padding: 17px 20px;
-      margin-top: 14px;
-    }
-    .note p {
-      margin: 6px 0 12px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 36px repeat(8, 1fr);
-      gap: 3px;
-      margin: 12px 0;
-      font: 12px monospace;
-    }
-    .grid button {
-      border: 0;
-      background: #dfe3db;
-      padding: 0;
-      height: 29px;
-      border-radius: 4px;
-    }
-    .grid .on {
-      background: #49653d;
-    }
-    #msg {
-      font-size: 13px;
-      color: #516245;
-    }
-    @media (max-width: 720px) {
-      :root {
-        --label: 90px;
-      }
-      main {
-        padding: 0 12px 30px;
-      }
-      header {
-        min-height: 60px;
-        height: auto;
-        padding: 8px 0;
-        flex-wrap: wrap;
-      }
-      .brand {
-        font-size: 20px;
-      }
-      .brand small,
-      .track small {
-        display: none !important;
-      }
-      button,
-      select,
-      .tempo {
-        padding: 8px;
-        font-size: 13px;
-      }
-      #board {
-        padding: 10px 7px 12px;
-        border-radius: 12px;
-      }
-      .lane {
-        gap: 3px;
-      }
-      .label {
-        gap: 4px;
-      }
-      .label i {
-        width: 4px;
-        height: 18px;
-      }
-      #board .clip {
-        height: 51px;
-      }
-      #board .mute {
-        margin-right: 2px;
-      }
-      #board .track {
-        font-size: 12px;
-      }
-      .transport {
-        margin: 14px 0;
-      }
-      .transport .tools {
-        gap: 6px;
-      }
-      #play {
-        width: 46px;
-        height: 46px;
-      }
-      h1 {
-        font-size: 21px;
-      }
-      .tools {
-        gap: 6px;
-      }
-      .tabs {
-        gap: 18px;
-      }
-      .tabs button {
-        font-size: 14px;
-      }
-      .chords {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 5px;
-      }
-      .chords button {
-        font-size: 15px;
-        padding: 6px 0;
-      }
-
-      .note {
-        padding: 12px;
-      }
-    }
-
-    .edits button.active {
-      background: var(--ink);
-    }
-    .studio #board,
-    .studio .edits .tools,
-    .studio .tabs {
-      display: none;
-    }
-    .studio .edits {
-      margin: 0;
-    }
-    .studio .rack {
-      margin-top: 12px;
-    }
-    .studio .transport {
-      margin: 10px 0;
-    }
-    .studio header {
-      height: 58px;
-    }
-    .rack .tip {
-      overflow-wrap: anywhere;
-    }
-    #board .bar.current {
-      color: var(--lime);
-    }
-    .clip.pinned:before {
-      content: "◆";
-      position: absolute;
-      top: 0;
-      right: 4px;
-      color: white;
-      font-size: 10px;
-    }
     .rack {
       background: #191e23;
       border-radius: 18px;
@@ -582,44 +143,6 @@
     .rack .audition:disabled {
       opacity: 0.45;
     }
-    @media (max-width: 720px) {
-      .modules {
-        grid-template-columns: 1fr;
-      }
-      .rack {
-        padding: 10px;
-      }
-      .unit {
-        padding: 10px;
-      }
-      .rack .row {
-        gap: 5px;
-      }
-      .rack .tools {
-        flex-wrap: wrap;
-      }
-      .unit canvas {
-        height: 104px;
-      }
-      .rack .dial .ring {
-        width: 49px;
-        height: 49px;
-      }
-      header .tools {
-        gap: 4px;
-      }
-      header button {
-        font-size: 12px;
-        padding: 7px 5px;
-      }
-      .edits .tools {
-        flex-wrap: wrap;
-      }
-      .tabs {
-        justify-content: space-between;
-        gap: 4px;
-      }
-    }
     .sampleMark {
       top: 10%;
       height: 80% !important;
@@ -691,780 +214,1099 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .tabs {
-      overflow: auto;
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
-    .tabs button {
-      white-space: nowrap;
+    :root {
+      --pink: #dc244f;
+      --blue: #0066d6;
+      --ink: #19191e;
+      --mute: #696971;
+      --line: #e7e7ed;
+      --soft: #f2f2f7;
+      --lime: #75efcb;
+      --label: 164px;
     }
-    #board .clip {
-      height: 52px;
+    body {
+      margin: 0;
+      background: var(--soft);
+      color: var(--ink);
+      font:
+        15px/1.45 -apple-system,
+        BlinkMacSystemFont,
+        "SF Pro Text",
+        "PingFang SC",
+        "Microsoft Yahei",
+        system-ui,
+        sans-serif;
     }
-    @media (max-width: 720px) {
-      .tabs {
-        gap: 12px;
-      }
-      .tabs button {
-        font-size: 13px;
-      }
-      #board .clip {
-        height: 44px;
-      }
-      .sampleList button {
-        width: 88px;
-      }
-      .sampleParams {
-        gap: 7px;
-      }
+    main {
+      max-width: 1560px;
+      margin: auto;
+      padding: 0 3vw 32px;
     }
-    #board .track {
-      min-width: 0;
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--pink);
     }
-    #board .track small {
-      max-width: 105px;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      overflow: hidden;
-    }
-    .soundPicker {
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-    .soundPicker select {
+    input,
+    select,
+    button {
       max-width: 100%;
       min-width: 0;
     }
-    .soundPicker option {
-      background: #fff;
-      color: #202522;
-    }
-    #board {
-      overflow-x: auto;
-    }
-    #board .lane {
-      min-width: calc(var(--label) + var(--bars) * 62px);
-    }
-    #board .lane > :first-child {
-      position: sticky;
-      left: 0;
-      background: #202522;
-      z-index: 2;
-    }
-    .grid > span {
-      position: sticky;
-      left: 0;
-      background: var(--paper);
-      z-index: 1;
-    }
-    .grid .held {
-      background: #aed3aa;
-    }
-    .grid .beat {
-      box-shadow: inset 2px 0 #93a697;
-    }
-    @media (max-width: 720px) {
-      .studio header {
-        height: auto;
-      }
-      #board .track {
-        white-space: nowrap;
-      }
-      header .tools {
-        margin-left: auto;
-      }
-    }
-
-    :root {
-      color-scheme: dark;
-      --ink: #e7eaf3;
-      --paper: #10121a;
-      --line: #303444;
-      --lime: #67efd1;
-      --label: 210px;
-      --face: #1b1e2b;
-      --soft: #a3abc1;
-    }
-    main {
-      max-width: 1440px;
-      padding-inline: clamp(12px, 3vw, 48px);
-    }
-    body {
-      background: var(--paper);
-      font-size: 14px;
-    }
-    header {
-      height: 64px;
-    }
-    .brand {
-      font-size: 22px;
-    }
-    .brand i {
-      background: var(--lime);
-      height: 32px;
-      border-radius: 9px;
-    }
-    .brand b {
-      background: #13202c;
-      width: 3px;
-    }
-    .brand small {
-      border-left: 1px solid var(--line);
-      padding-left: 12px;
-    }
     button,
-    select,
-    .tempo {
-      background: var(--face);
-      border-color: var(--line);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 13px;
+    select {
+      border: 0;
+      border-radius: 11px;
+      padding: 9px 12px;
+      background: var(--soft);
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 550;
+    }
+    button {
+      touch-action: manipulation;
       transition:
-        background-color 0.12s,
-        border-color 0.12s;
+        filter 0.15s,
+        transform 0.15s;
     }
-    button:hover:not(:disabled),
-    select:hover {
-      border-color: #62718f;
-      background-color: #292f42;
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+      filter: brightness(0.9);
     }
-    button:focus-visible,
-    select:focus-visible,
-    input:focus-visible,
-    #board button:focus-visible {
-      outline: 2px solid var(--lime);
-      outline-offset: -2px;
+    @media (hover: hover) {
+      button:hover:not(:disabled) {
+        filter: brightness(0.96);
+      }
     }
     button:disabled {
-      opacity: 0.42;
+      opacity: 0.33;
+      cursor: default;
+    }
+    :focus-visible {
+      outline: 3px solid #2383ff;
+      outline-offset: -3px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 31px;
+      font-weight: 750;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 18px;
     }
     small,
     .muted,
-    #board .muted,
-    .tabs button,
-    .chords small,
-    #where {
-      color: var(--soft);
+    .legend {
+      color: var(--mute);
+      font-size: 13px;
     }
-    button.primary,
-    button.active,
-    .edits button.active,
-    .active small,
-    button.primary:hover:not(:disabled),
-    button.active:hover:not(:disabled) {
-      background: var(--lime);
-      border-color: var(--lime);
-      color: #10201f;
-    }
-    input {
-      accent-color: var(--lime);
-    }
-    .transport {
-      position: sticky;
-      top: 0;
-      z-index: 5;
-      background: var(--paper);
-      margin: 0;
-      padding: 14px 0;
-      box-shadow: 0 5px 10px #10121a55;
-    }
-    .transport .tools {
-      gap: 7px;
-    }
-    .tempo input {
-      background: transparent;
-      width: 48px;
-    }
-    #play {
-      height: 44px;
-      width: 44px;
-      border: none;
-      color: #0e2226;
-      font-size: 17px;
-    }
-    #play.running {
-      box-shadow: 0 0 0 4px #67efd12b;
-    }
-    #home {
-      font: 11px monospace;
-      padding: 10px 7px;
-    }
-    h1 {
-      font-size: 19px;
-      line-height: 1.35;
-    }
-    .counter,
-    #swingValue,
-    #msg {
-      color: var(--lime);
-    }
-    .rail {
+    header,
+    .brand,
+    .row,
+    .tools,
+    .project,
+    .transport,
+    .rail,
+    .tabs,
+    .label {
       display: flex;
       align-items: center;
-      gap: 7px;
-      background: var(--face);
-      border-radius: 13px 13px 0 0;
-      padding: 9px 14px;
-      border: 1px solid var(--line);
+      gap: 8px;
     }
-    .rail strong {
-      margin-right: 4px;
-      letter-spacing: 2px;
+    header,
+    .row {
+      justify-content: space-between;
     }
-    .rail button,
-    .edits button {
-      padding: 5px 9px;
-      font-size: 12px;
-      color: #c8cfe1;
+    .row,
+    .tools {
+      flex-wrap: wrap;
     }
-    .rail button[aria-pressed="true"] {
-      color: var(--lime);
-      background: #193435;
-      border-color: #2c5557;
+    header {
+      height: 68px;
+      border-bottom: 1px solid #dddde4;
     }
-    .view {
-      margin-left: auto;
-      gap: 6px;
-    }
-    #position {
-      font: 600 13px monospace;
-      white-space: pre;
-      min-width: 116px;
-      text-align: center;
-    }
-    #prev,
-    #next {
+    .brand {
+      font-weight: 750;
       font-size: 22px;
-      line-height: 18px;
-      width: 32px;
+      letter-spacing: -1px;
     }
-    #board {
-      background: #151823;
-      border: 1px solid var(--line);
-      border-top: 0;
-      border-radius: 0;
-      padding: 4px 13px 13px;
-      box-shadow: none;
-      scrollbar-color: #48506a #151823;
-      scrollbar-width: thin;
+    header button,
+    #settings,
+    .symbol,
+    .rail button,
+    #done,
+    #cycle {
+      color: var(--pink);
+      background: none;
+      padding: 0;
     }
-    #board .lane {
-      min-width: calc(var(--label) + var(--bars) * 74px);
-      margin-top: 4px;
-      gap: 4px;
-    }
-    #board.wide .lane {
-      min-width: calc(var(--label) + var(--bars) * 180px);
-    }
-    #board .lane > :first-child {
-      background: #151823;
-      box-shadow: -15px 0 #151823;
-    }
-    #board .lane .label {
-      gap: 6px;
-      padding-right: 6px;
-    }
-    .label i {
+    .symbol,
+    #cycle,
+    .rail button,
+    #done {
       display: grid;
       place-items: center;
-      background: color-mix(in srgb, var(--tone) 12%, #151823);
-      color: var(--tone);
-      border-radius: 8px;
-      width: 31px;
-      height: 31px;
-      flex: none;
+      min-width: 40px;
+      height: 42px;
     }
-    .label svg {
-      width: 19px;
+    #save {
+      font-weight: 650;
+      padding: 10px;
     }
-    #board .track {
-      font-size: 13px;
-      overflow: hidden;
+    .project {
+      padding: 22px 4px;
+      gap: 16px;
+    }
+    .cover {
+      width: 72px;
+      border-radius: 16px;
+      box-shadow: 0 5px 12px #39255b22;
+    }
+    #settings {
+      color: var(--mute);
+      font-weight: 500;
+      min-height: 26px;
+    }
+    .transport {
+      margin-left: auto;
+      background: #ffffffd9;
+      border-radius: 50px;
+      padding: 6px 14px;
+      gap: 12px;
+      box-shadow: 0 2px 12px #19153008;
+      backdrop-filter: blur(22px);
+    }
+    .transport small {
+      padding-left: 10px;
       white-space: nowrap;
     }
-    #board .track small {
-      max-width: 100%;
-      color: #a3abc1;
-      letter-spacing: 0;
+    #counter {
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+      color: var(--ink);
+      margin-left: 6px;
     }
-    #board .chosen .track {
-      color: var(--tone);
+    #play {
+      background: var(--pink);
+      color: white;
+      border-radius: 50%;
+      height: 46px;
+      width: 46px;
+      font-size: 18px;
+      padding: 0;
     }
-    #board .label .mute,
-    #board .solo {
-      flex: none;
-      font: 600 12px monospace;
-      width: 26px;
-      height: 28px;
-      background: #242938;
-      border: 1px solid #373c4e;
-      border-radius: 6px;
-      margin: 0;
-      color: #aeb6cb;
+    #home,
+    #cycle {
+      color: var(--ink);
     }
-    #board .label .mute[aria-pressed="true"] {
-      background: #ff958e;
-      color: #2c1421;
+    #cycle.active {
+      color: var(--pink);
+      background: #ffedf1;
+      border-radius: 50%;
     }
-    #board .solo[aria-pressed="true"] {
-      background: #f8cc78;
-      color: #31271e;
+    .workspace {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: minmax(0, 1fr) clamp(380px, 32vw, 500px);
+      align-items: start;
     }
-    #board .bar {
-      color: #b0b8d0;
-      font: 12px monospace;
-      height: 23px;
+    .sequence,
+    .editor {
+      background: white;
+      border-radius: 24px;
+      min-width: 0;
+      box-shadow: 0 3px 18px #20204005;
     }
-    #board .bar.current {
-      color: var(--lime);
-      background: #203338;
+    .sequence {
+      padding: 17px 16px;
     }
-    #board .bar.live {
-      background: #ffe19a;
-      color: #172129;
+    .top {
+      margin: 0 4px 12px;
     }
-    #board .chord {
-      background: #262a39;
-      height: 31px;
+    .top button,
+    .edits button {
+      font-size: 13px;
+      color: var(--blue);
+      padding: 7px 11px;
+      border-radius: 18px;
+    }
+    .top [aria-pressed="true"] {
+      background: #e8f2ff;
+    }
+    #board,
+    .grid {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #dedee6 transparent;
+    }
+    .lane {
+      display: grid;
+      grid-template-columns: var(--label) repeat(var(--bars), minmax(0, 1fr));
+      min-width: calc(var(--label) + var(--bars) * 70px);
+      gap: 3px;
+      margin-bottom: 5px;
+    }
+    .wide .lane {
+      min-width: calc(var(--label) + var(--bars) * 150px);
+    }
+    .lane > :first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: white;
+      display: flex;
+      align-items: center;
+      box-shadow: 2px 0 white;
+    }
+    .lane button {
+      padding: 0;
+      border-radius: 7px;
       font-size: 13px;
     }
-    #board .selected {
-      background: var(--lime);
-      color: #101c25;
+    .bar {
+      height: 29px;
+      color: var(--mute);
+      font-size: 12px;
+      background: white;
     }
-    #board .clip {
-      height: 46px;
+    .bar.current {
+      color: var(--pink);
+      font-weight: 700;
+    }
+    .bar.live,
+    .chord.selected,
+    .primary,
+    .active {
+      background: var(--pink);
+      color: white;
+    }
+    .chord {
+      height: 35px;
+    }
+    .label {
+      gap: 4px;
+      padding-right: 4px;
+    }
+    .label i {
+      flex: none;
+      width: 30px;
+      height: 32px;
+      padding: 5px;
+      display: grid;
+      align-items: center;
+      border-radius: 9px;
+      color: var(--tone);
+      background: color-mix(in srgb, var(--tone) 12%, white);
+    }
+    .track {
+      text-align: left;
+      flex: 1;
+      background: white;
+      white-space: nowrap;
+    }
+    .track small {
+      display: block;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      font-weight: 400;
+      font-size: 11px;
+    }
+    .label .mute,
+    .label .solo {
+      width: 27px;
+      height: 31px;
+      font-size: 11px;
+      color: #60606a;
+      flex: none;
+    }
+    .mute[aria-pressed="true"] {
+      background: #ffdae2;
+      color: #c50e34;
+    }
+    .solo[aria-pressed="true"] {
+      background: #ffe8ad;
+      color: #824000;
+    }
+    .clip {
+      position: relative;
+      height: 60px;
+      overflow: hidden;
       background:
-        repeating-linear-gradient(90deg, #ffffff0c 0 1px, transparent 1px 25%),
-        color-mix(in srgb, var(--tone) 14%, #151823);
-      border-radius: 5px;
+        linear-gradient(90deg, #fff6 1px, transparent 1px) 0/25% 100%,
+        color-mix(in srgb, var(--tone) 14%, white);
     }
-    #board .clip:hover,
-    #board .clip.focus {
-      box-shadow: inset 0 0 0 1.5px var(--tone);
-    }
-    #board .head:after {
-      background: #ffe19a;
-      box-shadow: 0 0 8px #ffe19a;
+    .clip:empty {
+      background: #f7f7f9;
     }
     .clip i {
+      position: absolute;
       min-width: 2px;
+      height: 7%;
+      min-height: 3px;
+      background: var(--tone);
+      border-radius: 4px;
     }
-    .edits {
-      background: var(--face);
-      border: 1px solid var(--line);
-      border-radius: 0 0 13px 13px;
-      margin: 0;
-      padding: 10px 14px;
-      min-height: 0;
+    .clip.focus,
+    .chosen .label i {
+      box-shadow: inset 0 0 0 2px var(--tone);
     }
-    .edits .tools {
-      gap: 6px;
+    .dim .clip {
+      opacity: 0.32;
     }
-    .edits label {
-      margin-left: 10px;
+    .clip.head:after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 var(--step);
+      width: 2px;
+      background: var(--pink);
+    }
+    .legend {
+      margin: 9px 4px 0;
       font-size: 12px;
     }
-    #swing {
-      width: 92px;
+    .editor {
+      padding: 12px 16px 18px;
     }
-    #msg:empty {
+    .rail {
+      justify-content: center;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .rail button {
+      font-size: 26px;
+    }
+    #position {
+      min-width: 135px;
+      text-align: center;
+    }
+    #fold {
       display: none;
     }
     .tabs {
-      margin: 14px 0 0;
+      gap: 2px;
+      background: var(--soft);
+      padding: 3px;
+      border-radius: 14px;
+      margin: 6px 0 12px;
+    }
+    .tabs button {
+      flex: 1;
+      display: grid;
+      justify-items: center;
+      gap: 3px;
+      font-size: 12px;
+      color: var(--mute);
+      padding: 7px 0;
+      background: none;
+    }
+    .tabs button.active {
+      background: white;
+      color: var(--pink);
+      box-shadow: 0 1px 6px #10102018;
+    }
+    .edits {
       border-bottom: 1px solid var(--line);
-      gap: 26px;
+      padding-bottom: 12px;
+      font-size: 12px;
+      gap: 5px;
     }
-    .tabs button,
-    .tabs button:hover:not(:disabled) {
-      border-radius: 0;
-      background: transparent;
-      color: var(--soft);
-      padding: 10px 0;
-      font-size: 14px;
-    }
-    .tabs .active,
-    .tabs .active:hover:not(:disabled) {
-      color: var(--lime);
-      border-bottom: 2px solid var(--lime);
+    #where {
+      margin-right: auto;
+      color: var(--mute);
     }
     #panel {
-      padding: 14px 0;
+      padding-top: 14px;
     }
-    #panel h2 {
+    #panel > .row {
+      margin-bottom: 12px;
+    }
+    #panel > .row h2 {
       font-size: 16px;
     }
-    .note {
-      background: #1c2232;
-      border-left: 3px solid var(--lime);
-      color: #d4dbed;
+    .chords {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin: 10px 0 16px;
     }
     .chords button {
-      font-size: 18px;
+      font-size: 15px;
+      padding: 11px 1px;
+    }
+    .chords small {
+      display: block;
+      font-weight: 400;
+      font-size: 11px;
+      margin-top: 4px;
+    }
+    .active small {
+      color: white;
+    }
+    .routes select {
+      width: 100%;
+      text-overflow: ellipsis;
+    }
+    .routes button {
+      flex: 1;
+      color: var(--blue);
+    }
+    .note {
+      margin-top: 16px;
+      padding: 15px;
+      background: #f7f7fa;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+    .note p {
+      margin: 8px 0;
+      color: #51515a;
+    }
+    .note .tools,
+    .note button,
+    .soundPicker {
+      margin-top: 8px;
+    }
+    .note button {
+      background: white;
+      color: var(--blue);
+      margin: 5px 0;
     }
     .grid {
-      background: #171a26;
-      padding: 9px;
-      border-radius: 10px;
+      display: grid;
+      grid-template-columns: 36px repeat(8, minmax(29px, 1fr));
       gap: 2px;
+      margin-top: 14px;
     }
-    .grid span,
-    .grid > span {
-      background: #171a26;
-      color: #c4c9df;
-      line-height: 29px;
+    .grid button {
+      padding: 0;
+      border-radius: 5px;
+      height: 32px;
+    }
+    .grid span {
+      position: sticky;
+      left: 0;
+      background: white;
+      z-index: 1;
+      display: grid;
+      align-items: center;
+      font-size: 12px;
+    }
+    .grid .beat {
+      background: #e3e7f0;
+    }
+    .grid .on {
+      background: #8053db;
+      opacity: calc(0.6 + var(--strength) * 0.4);
+    }
+    .grid .held {
+      background: #d6c6f9;
+      border-block: 6px solid white;
     }
     .grid small {
       text-align: center;
     }
-    .grid button {
-      background: #272c3d;
-      height: 30px;
+    .phraseTools {
+      gap: 6px;
     }
-    .grid .beat {
-      box-shadow: inset 2px 0 #596079;
+    .phraseTools button {
+      flex: 1 0 29%;
+      white-space: nowrap;
+      padding-inline: 5px;
     }
-    .grid .on,
-    .grid .on:hover:not(:disabled) {
-      background: #c4a0ff;
-      opacity: calc(0.55 + var(--strength) * 0.45);
+    .phraseTools select {
+      flex: 1 0 31%;
     }
-    .grid .held {
-      background: #775fa2;
+    #msg:not(:empty) {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 16px;
+      border-radius: 20px;
+      background: #22222eed;
+      color: white;
+      font-size: 13px;
+      z-index: 10;
+      pointer-events: none;
+      max-width: 90vw;
+      width: max-content;
+    }
+    #sheet {
+      padding: 16px 20px 26px;
+      border: 0;
+      width: min(430px, 100%);
+      border-radius: 24px;
+      background: var(--soft);
+      color: var(--ink);
+      box-shadow: 0 16px 80px #20204029;
+    }
+    #sheet::backdrop {
+      background: #10102045;
+      backdrop-filter: blur(5px);
+    }
+    #projectTools,
+    .fileActions {
+      background: white;
+      margin-top: 14px;
+      border-radius: 16px;
+      padding: 0 14px;
+    }
+    #projectTools > label,
+    .fileActions button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 52px;
+      border-bottom: 1px solid var(--line);
+    }
+    #projectTools > label:last-child,
+    .fileActions button:last-child {
+      border: none;
+    }
+    #projectTools select,
+    .fileActions button {
+      background: none;
+      color: var(--blue);
+    }
+    .fileActions button {
+      width: 100%;
+      border-radius: 0;
+      font-size: 15px;
+      padding: 0;
+    }
+    #bpm {
+      border: none;
+      text-align: right;
+      width: 68px;
+      color: var(--blue);
+    }
+    #swing {
+      flex: 1;
     }
     .rack {
-      background: #191d2a;
-      border: 1px solid var(--line);
+      padding: 11px;
+      background: #242633;
     }
     .rack .unit {
-      background: #111521;
-      border-color: #32394d;
+      padding: 10px;
     }
-    .soundPicker option {
-      color: var(--ink);
-      background: var(--face);
+    .rack .ring {
+      width: 48px;
+      height: 48px;
     }
-    .studio .rail {
+    .rack .tools,
+    .sampleParams {
+      gap: 5px;
+      min-width: 0;
+    }
+    .rack button,
+    .rack select {
+      padding: 8px;
+    }
+    .rack option {
+      color: white;
+      background: #303740;
+    }
+    .sampleSteps button {
+      padding: 2px;
+    }
+    .modules {
+      grid-template-columns: 1fr;
+    }
+    .sampleList button {
+      flex: 1 0 85px;
+      max-width: 150px;
+    }
+    .studio .sequence,
+    .studio .edits,
+    .studio .rail,
+    .studio .tabs {
       display: none;
     }
-    @media (max-width: 900px) {
-      :root {
-        --label: 168px;
-      }
-      .label i {
-        display: none;
-      }
-      .transport {
-        padding: 8px 0;
-      }
-      .transport .tools:last-child {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        width: 100%;
+    .studio .workspace {
+      display: block;
+    }
+    .studio .modules {
+      grid-template-columns: 1fr 1fr;
+    }
+    @media (min-width: 961px) {
+      .editor {
+        max-height: calc(100dvh - 205px);
+        min-height: 495px;
+        overflow: auto;
         scrollbar-width: thin;
       }
-      .transport .tools:last-child > * {
-        flex: none;
+      .studio .editor {
+        max-height: none;
+      }
+      .project {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        background: var(--soft);
       }
     }
-    @media (max-width: 720px) {
-      :root {
-        --label: 124px;
+    @media (max-width: 960px) {
+      main {
+        padding: 0 14px calc(110px + env(safe-area-inset-bottom));
       }
       header {
-        height: auto;
-        min-height: 52px;
+        height: 54px;
+        border: 0;
+      }
+      .brand {
+        font-size: 18px;
         gap: 6px;
       }
-      header button,
-      .transport button,
-      .transport select,
-      .tempo {
+      .brand svg {
+        width: 27px;
+      }
+      header .tools {
+        gap: 0;
+      }
+      #save {
+        padding: 8px;
+      }
+      .project {
+        padding: 10px 1px 18px;
+        gap: 13px;
+      }
+      .cover {
+        width: 58px;
+        border-radius: 13px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      .workspace {
+        display: block;
+        gap: 10px;
+      }
+      .sequence,
+      .editor {
+        border-radius: 19px;
+        padding: 13px 10px;
+      }
+      .top {
+        margin: 0 2px 8px;
+      }
+      .top h2 {
+        font-size: 17px;
+      }
+      :root {
+        --label: 105px;
+      }
+      .label i,
+      .track small {
+        display: none;
+      }
+      .label {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px 4px;
+        padding: 1px 8px 1px 2px;
+      }
+      .track {
+        grid-column: 1/-1;
+        color: color-mix(in srgb, var(--tone) 73%, black);
+        font-size: 13px;
+      }
+      .label .mute,
+      .label .solo {
+        height: 26px;
+        width: 100%;
+        border-radius: 9px;
+      }
+      .clip {
+        height: 54px;
+      }
+      .lane {
+        min-width: calc(var(--label) + var(--bars) * 71px);
+      }
+      .transport {
+        position: fixed;
+        z-index: 6;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(94%, 500px);
+        box-shadow:
+          0 5px 30px #15153820,
+          0 0 0 1px #15153809;
+        justify-content: space-around;
+        gap: 2px;
+        padding: 7px 10px;
+      }
+      .transport small {
+        padding: 0;
         font-size: 12px;
+      }
+      #counter {
+        display: block;
+        font-size: 16px;
+        margin: 0;
+      }
+      #msg:not(:empty) {
+        bottom: calc(90px + env(safe-area-inset-bottom));
+      }
+      body:not(.editing) .workspace {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      body:not(.editing) .editor {
+        order: -1;
+        background: none;
+        padding: 0;
+        box-shadow: none;
+      }
+      body:not(.editing) .editor > :not(.tabs),
+      .editing .sequence {
+        display: none;
+      }
+      body:not(.editing) .tabs {
+        background: white;
+        border-radius: 18px;
+        padding: 4px;
+        margin: 0;
+      }
+      body:not(.editing) .tabs button {
+        background: none;
+        color: var(--ink);
+        box-shadow: none;
+      }
+      body:not(.editing) .tabs svg {
+        color: var(--pink);
+      }
+      .editing .project {
+        padding: 0;
+        height: 0;
+      }
+      .editing .project > :not(.transport) {
+        display: none;
+      }
+      .editing .editor {
+        padding: 6px 12px 16px;
+      }
+      #fold {
+        display: block;
+        margin-right: auto;
+        font-size: 15px;
+      }
+      #position {
+        min-width: 112px;
+        font-size: 14px;
+      }
+      .rail {
+        gap: 2px;
+      }
+      .edits button {
         padding: 7px;
+      }
+      .studio .modules {
+        grid-template-columns: 1fr;
+      }
+      .studio .editor {
+        padding: 0;
+      }
+      .studio #panel {
+        padding: 0;
+      }
+      #sheet {
+        margin: auto auto 0;
+        border-radius: 24px 24px 0 0;
+        padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      }
+    }
+    @media (max-width: 390px) {
+      :root {
+        --label: 86px;
+      }
+      .lane {
+        min-width: calc(var(--label) + var(--bars) * 65px);
       }
       .brand {
         font-size: 16px;
-        gap: 5px;
       }
-      .brand i {
-        height: 26px;
-        padding: 5px;
+      .symbol {
+        min-width: 35px;
       }
-      .rail {
-        padding: 7px;
-        gap: 4px;
-        flex-wrap: wrap;
-      }
-      .rail .view {
-        gap: 4px;
-      }
-      .rail button {
-        padding: 5px 6px;
-      }
-      .rail strong {
-        display: none;
-      }
-      #position {
-        min-width: 93px;
-        font-size: 11px;
-      }
-      #board {
-        padding: 2px 6px 8px;
-      }
-      #board .lane {
-        gap: 3px;
-        margin-top: 3px;
-      }
-      #board .lane .label {
-        gap: 3px;
-        padding-right: 2px;
-      }
-      #board .track {
-        font-size: 12px;
-      }
-      #board .clip {
-        height: 38px;
-      }
-      #board .label .mute,
-      #board .solo {
-        width: 29px;
-        height: 32px;
-      }
-      .edits {
-        padding: 7px;
-      }
-      .edits .tools {
-        gap: 4px;
-      }
-      .edits label {
-        margin: 0;
-      }
-      #where {
-        font-size: 12px;
-      }
-      .tabs {
-        justify-content: space-between;
-        gap: 6px;
-        overflow: auto;
-      }
-      .tabs button {
-        white-space: nowrap;
-        font-size: 13px;
-      }
-      #panel .row {
-        gap: 6px;
-      }
-      .chords button {
-        font-size: 15px;
-        padding: 6px 1px;
-      }
-      .grid button {
-        height: 34px;
-      }
-    }
-
-    #settings,
-    .compact .view,
-    .studio .edits:not(:has(#msg:not(:empty))) {
-      display: none;
-    }
-    #board .bar {
-      text-align: center;
-      padding: 0;
-    }
-    #board .bar.current {
-      box-shadow: inset 0 -2px var(--lime);
-    }
-    #board .clip.head {
-      background-color: color-mix(in srgb, var(--tone) 27%, #151823);
-    }
-    #board button:hover:not(:disabled) {
-      filter: brightness(1.28);
-    }
-    .phraseTools {
-      margin-top: 10px;
-    }
-    .grid button[aria-pressed="true"] {
-      border-bottom: 3px solid #eee0ff;
-    }
-    .grid .held {
-      border-block: 6px solid #171a26;
-    }
-    #panel .chords .active small {
-      color: #142b2a;
-    }
-    #projectTools .tempo {
-      white-space: nowrap;
-    }
-    @media (max-width: 900px) {
-      #settings {
-        display: block;
-        font: 600 12px monospace;
-        color: var(--lime);
-        padding: 9px 6px;
-      }
-      #projectTools {
-        display: none;
-      }
-      #projectTools.open {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        overflow: visible;
-        background: var(--face);
-        padding: 10px;
-        border-radius: 10px;
-      }
-      #projectTools > * {
-        min-width: 0;
-        background: var(--paper);
-      }
-      #projectTools select,
-      #projectTools button,
-      #projectTools label {
-        min-height: 38px;
-      }
-      .transport {
-        gap: 6px;
-      }
-      .transport > .tools:first-child {
-        gap: 5px;
-      }
-      .transport small {
-        font-size: 11px;
-      }
-      .transport .counter {
-        font-size: 12px;
-      }
-      #home {
-        padding: 8px 4px;
-      }
-      .rail {
-        justify-content: space-between;
-      }
-      .rail .view {
-        margin-left: 0;
-      }
-      .rail button {
-        min-height: 32px;
-      }
-      .compact .rail {
-        justify-content: flex-start;
-      }
-      .compact #prev {
-        margin-left: auto;
-      }
-    }
-    @media (max-width: 480px) {
-      #panel .phraseTools {
-        display: flex;
-        gap: 5px;
-      }
-      .phraseTools select {
-        flex: 1 0 26%;
-        min-width: 66px;
-        padding: 6px 4px;
-      }
-      .phraseTools button {
-        width: 31%;
-        flex-grow: 1;
-        padding: 6px;
-      }
-      .rail .view {
-        width: 100%;
-      }
-      .rail .view button {
-        flex: 1;
-      }
-      .rail .view button,
       .edits button {
         font-size: 12px;
       }
-      .rail strong {
-        display: inline;
-        font-size: 12px;
+      .chords button {
+        font-size: 13px;
       }
-      #position {
-        flex: 1;
+    }
+
+    @media (min-width: 961px) {
+      .editor {
+        position: sticky;
+        top: 128px;
+        max-height: calc(100dvh - 146px);
       }
-      .brand i {
-        display: none;
+      .editor .tabs {
+        position: sticky;
+        top: -12px;
+        z-index: 3;
+        box-shadow:
+          0 -14px 0 white,
+          0 4px 0 white;
       }
-      #settings {
+    }
+    @media (min-width: 961px) and (max-height: 820px) {
+      .clip {
+        height: 43px;
+      }
+      .project {
+        padding: 12px 4px;
+      }
+      .cover {
+        width: 56px;
+      }
+      header {
+        height: 54px;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      .sequence {
+        padding: 12px 16px;
+      }
+      .editor {
+        top: 94px;
+        max-height: calc(100dvh - 108px);
+      }
+    }
+    @media (max-width: 960px) {
+      body {
+        height: 100dvh;
+        overflow: hidden;
+        padding-top: env(safe-area-inset-top);
+      }
+      main {
+        height: calc(
+          100dvh - 83px - env(safe-area-inset-bottom) - env(safe-area-inset-top)
+        );
+        overflow: auto;
+        padding-bottom: 12px;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        background: var(--soft);
+        z-index: 4;
+      }
+      .brand {
+        gap: 5px;
+      }
+      .legend {
         font-size: 11px;
       }
     }
-    @media (max-width: 360px) {
-      #home {
-        display: none;
-      }
-      .rail strong {
-        display: none;
-      }
-      #settings {
-        font-size: 11px;
-      }
-      header button {
-        padding: 6px 4px;
-      }
+    #board .clip i.sampleMark {
+      height: 80%;
+      background: none;
+      min-width: 6px;
     }
-    #board .lane > .muted {
-      align-self: stretch;
-      display: flex;
-      align-items: center;
+    #board .clip i.sampleMark canvas {
+      width: 100%;
     }
-    .routes select {
-      max-width: 100%;
-      min-width: 0;
+    .rack {
+      background: #f2f2f7;
+      color: var(--ink);
+      box-shadow: none;
+    }
+    .rack .unit {
+      background: white;
+      border: 0;
+      border-radius: 15px;
+    }
+    .rack button,
+    .rack select,
+    .rack option {
+      background: white;
+      color: var(--ink);
+      border: 0;
+      border-radius: 10px;
+    }
+    .rack .unit button,
+    .rack .unit select {
+      background: var(--soft);
+    }
+    .rack button.active,
+    .rack .audition {
+      background: var(--pink);
+      color: white;
+    }
+    .rack .tip,
+    .rack small,
+    .dial,
+    .sampleParams output {
+      color: #5c606d;
+    }
+    .unit h3,
+    .dial output {
+      color: color-mix(in srgb, var(--accent) 56%, #121629);
+    }
+    .dial .ring {
+      background: conic-gradient(
+        from 225deg,
+        color-mix(in srgb, var(--accent) 80%, #303748) var(--value),
+        #e7e9f0 var(--value) 270deg,
+        transparent 270deg
+      );
+    }
+    .ring i {
+      background: white;
+      border: 1px solid #e0e1e4;
+      box-shadow: 0 2px 5px #25274621;
+    }
+    .ring i:before {
+      background: #545564;
+    }
+    .sampleParams {
+      gap: 8px;
+      font-size: 12px;
+    }
+    .sampleParams input {
+      accent-color: var(--pink);
+    }
+    .sampler > canvas,
+    .sampleSteps canvas {
+      background: #e7e9f2;
+    }
+    .sampleList canvas {
+      border-radius: 5px;
+      background: #ffffffc9;
+    }
+    .soundPicker select {
+      width: 100%;
       text-overflow: ellipsis;
     }
-    @media (max-width: 600px) {
-      .routes select {
-        width: 100%;
+    .rack .dial {
+      min-width: 0;
+    }
+    .dial output {
+      font-size: 11px;
+    }
+
+    @media (max-width: 380px) {
+      #panel .row .tools {
+        gap: 4px;
       }
-      .routes button {
-        flex: 1;
+      .rack .ring {
+        width: 42px;
+        height: 42px;
+      }
+      .dial output {
+        font-size: 10px;
+      }
+    }
+    @media (max-width: 960px) {
+      .editing .rail {
+        position: sticky;
+        top: 54px;
+        background: white;
+        z-index: 3;
+        box-shadow: 0 -6px white;
       }
     }
   </style>
   <main>
     <header>
       <div class="brand">
-        <i><b></b><b></b><b></b><b></b></i>ToneSteps <small>音阶工坊</small>
+        <svg viewBox="0 0 32 32" width="33" height="33">
+          <rect width="32" height="32" rx="9" fill="#ff375f" />
+          <path
+            stroke="white"
+            stroke-width="2.7"
+            stroke-linecap="round"
+            d="M6 14v4m5-9v14m5-18v22m5-17v12m5-8v4"
+          /></svg
+        >ToneSteps
       </div>
       <div class="tools">
-        <button id="undo" disabled>撤销</button
-        ><button id="redo" disabled>重做</button
-        ><button
-          id="exportMidi"
-          title="导出所有轨道的音符，包含静音轨，不含音频"
-        >
-          导出 MIDI
-        </button>
-        <button id="save" class="primary">保存作品</button>
+        <button
+          class="symbol"
+          id="undo"
+          disabled
+          aria-label="撤销"
+          title="撤销"
+        ></button>
+        <button
+          class="symbol"
+          id="redo"
+          disabled
+          aria-label="重做"
+          title="重做"
+        ></button>
+        <button id="save">保存</button>
+        <button
+          class="symbol"
+          id="more"
+          aria-label="工程与导出"
+          title="工程与导出"
+        ></button>
       </div>
     </header>
-    <div class="row transport">
-      <div class="tools">
-        <button id="home" title="返回开头" aria-label="返回开头">Ⅰ◀</button>
-        <button id="play" aria-label="播放" title="播放或停止（空格）">
-          ▶
-        </button>
-        <div>
-          <h1 id="title">夜航</h1>
-          <small
-            >八小节循环　<span id="counter" class="counter">01 · 1</span></small
-          >
-        </div>
+    <div class="project">
+      <svg class="cover" viewBox="0 0 80 80" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#40369a" />
+            <stop offset=".53" stop-color="#ff90ac" />
+            <stop offset=".75" stop-color="#ffca98" />
+          </linearGradient>
+        </defs>
+        <rect width="80" height="80" fill="url(#sky)" />
+        <circle cx="54" cy="31" r="13" fill="#ffebcc" />
+        <path fill="#7454aa" d="M0 36L15 29 38 43 50 45 80 32V55H0Z" />
+        <path fill="#313477" d="M0 36L22 41 35 48 64 45 80 38V80H0Z" />
+        <path fill="#484494" d="M0 50H80V80H0Z" />
+        <path
+          stroke="#fcaec9"
+          stroke-linecap="round"
+          d="M43 51h23m-19 3h11m-5 4h14m-24 4h14m-6 5h9m-16 6h13"
+        />
+        <path
+          fill="#151d54"
+          d="M11 54h33l-6 6H17zM18 53l11-19v19zm13-15 8 15h-8z"
+        />
+        <path stroke="#fff" d="M16 12v6m-3-3h6m13 6v3m-1.5-1.5h3" />
+      </svg>
+      <div>
+        <h1 id="title"></h1>
+        <button id="settings" aria-label="速度与调式"></button>
       </div>
-      <button
-        id="settings"
-        aria-expanded="false"
-        aria-controls="projectTools"
-      ></button>
-      <div class="tools" id="projectTools">
-        <button id="ferry">载入夜航</button><button id="blank">空白工程</button>
+      <div class="transport">
+        <small>循环 <span id="counter">01 · 1</span></small>
+        <button class="symbol" id="home" aria-label="返回开头"></button
+        ><button id="play" aria-label="播放">▶</button>
+        <button id="cycle" aria-label="循环本节" title="循环本节"></button>
+      </div>
+    </div>
+    <dialog id="sheet" aria-labelledby="sheetTitle">
+      <div class="row">
+        <h2 id="sheetTitle">工程设置</h2>
+        <button id="done">完成</button>
+      </div>
+      <div id="projectTools">
         <select id="mode" aria-label="创作模式">
           <option>引导创作</option>
           <option>自由创作</option>
@@ -1482,29 +1324,8 @@
           <option>Lydian · 利底亚</option>
           <option>Mixolydian · 混合利底亚</option>
           <option>Phrygian · 弗里几亚</option>
-          <option>Locrian · 洛克里亚</option>
-        </select>
-      </div>
-    </div>
-    <div class="rail">
-      <strong>编曲</strong>
-      <button id="fold" aria-expanded="true">收起分轨</button>
-      <button id="prev" aria-label="上一小节">‹</button>
-      <output id="position"></output>
-      <button id="next" aria-label="下一小节">›</button>
-      <div class="tools view">
-        <button id="follow" aria-pressed="true">跟随播放</button>
-        <button id="zoom" aria-pressed="false">放大时间线</button>
-      </div>
-    </div>
-    <div id="board" aria-label="分轨时间线"></div>
-    <div class="row edits">
-      <div class="tools">
-        <span id="where"></span><button id="copy">复制</button
-        ><button id="paste" disabled>粘贴</button
-        ><button id="repeat">向后重复</button
-        ><button id="cycle">循环本节</button>
-        <label class="tools"
+          <option>Locrian · 洛克里亚</option></select
+        ><label class="tools"
           >摇摆
           <input
             type="range"
@@ -1515,10 +1336,41 @@
             step="1" /><output id="swingValue"></output
         ></label>
       </div>
-      <span role="status" id="msg"></span>
+      <section class="fileActions">
+        <button id="exportMidi">导出 MIDI</button
+        ><button id="ferry">载入夜航</button
+        ><button id="blank">新建空白工程</button>
+      </section>
+    </dialog>
+    <div class="workspace">
+      <section class="sequence">
+        <div class="row top">
+          <h2>编曲</h2>
+          <div class="tools">
+            <button id="follow" aria-pressed="true">跟随播放</button
+            ><button id="zoom" aria-pressed="false">放大</button>
+          </div>
+        </div>
+        <div id="board" aria-label="分轨时间线"></div>
+        <div class="legend">点片段编辑 · M 静音 · S 独奏</div>
+      </section>
+      <section class="editor">
+        <div class="rail">
+          <button id="fold" aria-label="返回编曲">‹ 编曲</button
+          ><button id="prev" aria-label="上一小节">‹</button
+          ><output id="position"></output
+          ><button id="next" aria-label="下一小节">›</button>
+        </div>
+        <nav class="tabs" id="tabs"></nav>
+        <div class="edits tools">
+          <span id="where"></span><button id="copy">复制</button
+          ><button id="paste" disabled>粘贴</button
+          ><button id="repeat">向后重复</button>
+        </div>
+        <section id="panel"></section>
+      </section>
     </div>
-    <nav class="tabs" id="tabs"></nav>
-    <section id="panel"></section>
+    <span role="status" id="msg"></span>
   </main>
   <script>
     const $ = (id) => document.getElementById(id);
@@ -1533,13 +1385,13 @@
     ];
     const sampleTrack = (t) => t === 4 || t === 5;
     const colors = [
-      "#cfaaFF",
-      "#80ddce",
-      "#ffb67e",
-      "#f5d467",
-      "#9bcaff",
-      "#ff99bd",
-      "#a7e477",
+      "#8655df",
+      "#059e94",
+      "#ee7c16",
+      "#db485f",
+      "#127dda",
+      "#c541a4",
+      "#439836",
     ];
     const presets = [
       ["自由创作", "夜航"],
@@ -2392,8 +2244,7 @@
       playing = true;
       $("play").classList.add("running");
       $("play").textContent = "■";
-      $("projectTools").classList.remove("open");
-      $("settings").setAttribute("aria-expanded", false);
+
       $("play").setAttribute("aria-label", "停止");
       step = bar * 8;
       nextTime = context.currentTime + 0.035;
@@ -2434,12 +2285,19 @@
       node.onclick = action;
       return node;
     }
-    function showTrack(t, b) {
+    function openEditor() {
+      document.querySelector(".editor").scrollTop = 0;
+      document.body.classList.add("editing");
+      if (window.matchMedia?.("(max-width: 960px)").matches)
+        document.querySelector("main").scrollTop = 0;
+    }
+    function showTrack(t, b, byName = false) {
       if (tab === 3 && solo === track) solo = t;
       track = t;
       bar = b;
-      if (sampleTrack(t)) tab = 4;
-      else if (tab !== 3 && !(tab === 2 && t === 0)) tab = 1;
+      tab = sampleTrack(t) ? 4 : !t && !byName ? 2 : 1;
+      expanded = false;
+      openEditor();
       draw();
     }
     let follow = true;
@@ -2461,10 +2319,47 @@
       revealBar(bar);
       if (resume) $("play").click();
     }
-    $("settings").onclick = () => {
-      const open = $("projectTools").classList.toggle("open");
-      $("settings").setAttribute("aria-expanded", open);
+    const paths = {
+      undo: "M9 5L3 11l6 6M4 11h10a6 6 0 010 12",
+      redo: "M15 5l6 6-6 6m5-6H10a6 6 0 000 12",
+      more: "M22 12a10 10 0 11-20 0 10 10 0 0120 0M8 12h.2m3.8 0h.2m3.8 0h.2",
+      home: "M5 5v14M19 5L8 12l11 7z",
+      cycle: "M18 3l3 3-3 3M4 12V9q0-3 3-3h14M6 21l-3-3 3-3m14-3v3q0 3-3 3H3",
     };
+    function icon(path) {
+      return (
+        '<svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+        path +
+        '"/></svg>'
+      );
+    }
+    for (const [id, path] of Object.entries(paths))
+      $(id).innerHTML = icon(path);
+    $("settings").onclick = $("more").onclick = () => $("sheet").showModal();
+    $("done").onclick = () => $("sheet").close();
+    $("sheet").onclick = (e) => {
+      const rect = $("sheet").getBoundingClientRect();
+      if (
+        e.target === $("sheet") &&
+        (e.clientX < rect.left ||
+          e.clientX > rect.right ||
+          e.clientY < rect.top ||
+          e.clientY > rect.bottom)
+      )
+        $("sheet").close();
+    };
+    $("sheet").addEventListener("click", (e) => {
+      if ($("sheet").open && e.target.closest(".fileActions button"))
+        $("sheet").close();
+    });
+    for (const id of ["mode", "bpm", "key", "scale"]) {
+      const field = $(id),
+        node = id === "bpm" ? field.parentNode : field;
+      const row = document.createElement("label");
+      row.textContent = field.getAttribute("aria-label");
+      node.before(row);
+      row.append(node);
+    }
     $("home").onclick = () => seek(0);
     $("next").onclick = () => seek(bar + 1);
     $("prev").onclick = () => seek(bar - 1);
@@ -2474,6 +2369,9 @@
       if (follow) revealBar(playing && cursor >= 0 ? cursor : bar);
     };
     $("zoom").onclick = () => {
+      $("zoom").textContent = $("board").classList.contains("wide")
+        ? "放大"
+        : "缩小";
       $("zoom").setAttribute(
         "aria-pressed",
         $("board").classList.toggle("wide"),
@@ -2481,14 +2379,15 @@
       revealBar(bar);
     };
     $("fold").onclick = () => {
-      const hide = ($("board").hidden = !$("board").hidden);
-      document.body.classList.toggle("compact", hide);
-      $("fold").textContent = hide ? "展开分轨" : "收起分轨";
-      $("fold").setAttribute("aria-expanded", !hide);
-      if (!hide) revealBar(bar);
+      document.body.classList.remove("editing");
+      expanded = false;
+      draw();
+      revealBar(bar);
+      document.querySelector("main").scrollTop = 0;
     };
     document.addEventListener("keydown", (e) => {
       if (
+        $("sheet").open ||
         e.target.closest("input,select,textarea,[contenteditable]") ||
         e.altKey
       )
@@ -2537,6 +2436,7 @@
           () => {
             bar = b;
             tab = 0;
+            openEditor();
             draw();
           },
           "chord " + (b === bar ? "selected" : ""),
@@ -2564,7 +2464,7 @@
           name,
           () => {
             if (tab !== 3) tab = 1;
-            showTrack(t, bar);
+            showTrack(t, bar, true);
           },
           "track",
         );
@@ -2652,6 +2552,14 @@
       );
     }
     const panel = $("panel");
+    let toastTimer;
+    const toast = $("msg");
+    new MutationObserver(() => {
+      clearTimeout(toastTimer);
+      if (toast.isConnected && toast.textContent)
+        toastTimer = setTimeout(() => (toast.textContent = ""), 2800);
+    }).observe(toast, { childList: true });
+
     let animationFrame;
     function draw() {
       bar = Math.min(bar, song.lead.length - 1);
@@ -2659,14 +2567,16 @@
       if (animationFrame) cancelAnimationFrame(animationFrame);
       document.body.classList.toggle("studio", expanded && tab === 3);
       $("msg").textContent = "";
-      $("title").textContent = presets[0][song.patterns[0]];
+      $("title").textContent = song.patterns[0]
+        ? presets[0][song.patterns[0]]
+        : "我的作品";
       syncAudio();
       drawBoard();
       $("where").textContent =
         (tab === 0 ? "和声" : names[track]) + " · 第 " + (bar + 1) + " 小节";
       $("cycle").setAttribute("aria-pressed", looping);
       $("cycle").classList.toggle("active", looping);
-      $("cycle").textContent = looping ? "本节循环中" : "循环本节";
+      $("cycle").title = looping ? "退出本节循环" : "循环本节";
       document.querySelector(".transport small").firstChild.textContent =
         looping
           ? "循环第 " + (bar + 1) + " 小节　"
@@ -2680,7 +2590,7 @@
       $("bpm").value = song.bpm;
       $("settings").textContent =
         song.bpm +
-        " · " +
+        " BPM  ·  " +
         keys[song.key] +
         " " +
         $("scale").options[song.scale].text.split(" · ")[0] +
@@ -2694,6 +2604,8 @@
           title,
           () => {
             tab = i;
+            expanded = false;
+            openEditor();
             if (i === 2) track = 0;
             if (i === 4 && !sampleTrack(track)) track = 4;
             if (i === 1 && sampleTrack(track)) track = 3;
@@ -2704,6 +2616,20 @@
       );
       panel.replaceChildren();
       [drawChords, drawPresets, drawMelody, drawTone, drawSamples][tab]();
+      Array.from($("tabs").children).forEach((b, i) => {
+        b.setAttribute("aria-pressed", tab === i);
+        b.innerHTML =
+          icon(
+            [
+              "M3 5h18v14H3zM9 5v14m6-14v14M7 5v7m6-7v7",
+              "M3 6h18M3 12h18M3 18h18M8 4v4m9 2v4M6 16v4",
+              "M3 16h5v3H3zM9 10h6v3H9zM16 4h5v3h-5z",
+              "M3 12q4-16 9 0t9 0",
+              "M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4",
+            ][i],
+          ) + ["和弦", "乐器", "旋律", "音色", "采样"][i];
+        b.setAttribute("aria-label", tabs[i]);
+      });
     }
     const majorTips = [
       "主功能 · 回到主音，让乐句落稳。接四级可以再度展开。",
@@ -2907,7 +2833,13 @@
     }
     function drawPresets() {
       const row = el("div", panel, "row");
-      el("h2", row, "", names[track] + " · 全轨预设");
+      const choose = el("select", row);
+      choose.setAttribute("aria-label", "选择乐器轨");
+      names.forEach((name, i) => {
+        if (!sampleTrack(i)) el("option", choose, "", name).value = i;
+      });
+      choose.value = track;
+      choose.onchange = () => showTrack(+choose.value, bar, true);
       button(
         row,
         solo === track ? "结束独奏" : "独奏",
@@ -3200,11 +3132,13 @@
         track = trackSelect.selectedIndex;
         draw();
       };
-      button(heading, expanded ? "返回编曲" : "展开音色", () => {
+      button(heading, expanded ? "收起音色" : "展开音色", () => {
         expanded = !expanded;
         draw();
-        if (expanded) window.scrollTo(0, 0);
-        else $("tabs").scrollIntoView({ block: "center" });
+        if (expanded) {
+          window.scrollTo(0, 0);
+          document.querySelector("main").scrollTop = 0;
+        } else openEditor();
       });
       const tools = el("div", toolbar, "tools");
       button(
@@ -4118,9 +4052,8 @@
       solo = -1;
       looping = false;
       bar = track = tab = 0;
-      if ($("board").hidden) $("fold").click();
-      $("projectTools").classList.remove("open");
-      $("settings").setAttribute("aria-expanded", false);
+      document.body.classList.remove("editing");
+
       expanded = false;
       change(() => (song = factory()), "已切换工程，撤销可恢复原稿");
       $("board").scrollLeft = 0;
