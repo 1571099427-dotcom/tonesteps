@@ -1,5 +1,7 @@
 # ToneSteps · 音阶工坊
 
+[Antigravity 项目交接](HANDOFF.md) · [界面与交互规范](docs/interface.md)
+
 一款面向编曲初学者的微信小程序。用户可以从预制乐器和分轨模板开始，写一段循环音乐，再一边听一边调整音色。系统负责自动混音。
 
 **项目阶段**　浏览器交互原型。下载仓库 ZIP，解压后打开 [demo/index.html](demo/index.html)，点播放。也可以将[单文件 Demo](https://raw.githubusercontent.com/1571099427-dotcom/tonesteps/main/demo/index.html) 保存为 `index.html`。已有本地存档时会先打开原稿，点右上角的「…」→「载入夜航」切换示例，点「撤销」返回原稿。「新建空白工程」从八小节空轨开始。
